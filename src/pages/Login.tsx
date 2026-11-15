@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { useAuth } from "../auth";
 
 export default function Login() {
@@ -8,7 +8,8 @@ export default function Login() {
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [params] = useSearchParams();
+  const [error, setError] = useState<string | null>(params.get("error"));
   const [busy, setBusy] = useState(false);
 
   const submit = async (e: FormEvent) => {
@@ -42,8 +43,15 @@ export default function Login() {
             {busy ? "처리 중…" : mode === "login" ? "로그인" : "가입하기"}
           </button>
         </form>
+        <div className="mt-6">
+          <p className="mb-2 text-center text-xs text-stone-500">또는</p>
+          <div className="space-y-2">
+            <a href="/api/auth/google/start" className="block rounded-lg border border-stone-300 bg-white py-3 text-center font-semibold">구글로 계속하기</a>
+            <a href="/api/auth/naver/start" className="block rounded-lg bg-[#03a94d] py-3 text-center font-semibold text-white">네이버로 계속하기</a>
+          </div>
+        </div>
         <button type="button" onClick={() => { setMode(mode === "login" ? "signup" : "login"); setError(null); }}
-          className="mt-4 text-sm text-emerald-800 underline">
+          className="mt-6 text-sm text-emerald-800 underline">
           {mode === "login" ? "계정이 없어요 → 회원가입" : "이미 계정이 있어요 → 로그인"}
         </button>
       </div>

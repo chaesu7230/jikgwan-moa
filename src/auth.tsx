@@ -6,6 +6,7 @@ type AuthValue = {
   bookmarks: string[];
   login: (mode: "login" | "signup", email: string, password: string) => Promise<string | null>;
   logout: () => void;
+  acceptSession: (s: Session) => void;
   toggleBookmark: (id: string) => Promise<boolean>;
 };
 
@@ -50,6 +51,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const acceptSession = (s: Session) => {
+    localStorage.setItem(KEY, JSON.stringify(s));
+    setSession(s);
+  };
+
   const toggleBookmark = async (id: string) => {
     if (!session) return false;
     const on = bookmarks.includes(id);
@@ -59,7 +65,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return res.ok;
   };
 
-  const value = useMemo(() => ({ session, bookmarks, login, logout, toggleBookmark }), [session, bookmarks]); // eslint-disable-line react-hooks/exhaustive-deps
+  const value = useMemo(() => ({ session, bookmarks, login, logout, acceptSession, toggleBookmark }), [session, bookmarks]); // eslint-disable-line react-hooks/exhaustive-deps
   return <AuthContext value={value}>{children}</AuthContext>;
 }
 
