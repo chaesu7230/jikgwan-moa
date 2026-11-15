@@ -6,3 +6,4 @@
 - 구조: 경기장 데이터는 public/data/stadiums.json 을 fetch(useStadiums), 카드는 src/components/Cards.tsx(props). /about 은 교수님 안내(문제→해결→기능→흐름→계획) 순서의 기획 소개 페이지.
 - 백엔드: Express(server/index.js, 8787)가 /api/stadiums, /api/stadiums/:id 제공(Model/Controller 구분). 데이터는 Supabase(stadiums, zones, foods, transit; 스키마·시드 supabase/schema.sql). 테이블이 없으면 public/data/stadiums.json 으로 대체. 키는 SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY(서버 전용).
 - 주의: Express 라 BAZE 호스팅 배포는 불가. 배포는 사용자가 Vercel 에서(서버리스 변환 필요).
+- Vercel 배포용: server/app.js(Express 앱), api/index.js(Vercel 함수 진입), vercel.json(rewrites), .env.example. 로컬은 server/index.js 가 listen.
