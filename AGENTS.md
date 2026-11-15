@@ -9,3 +9,4 @@
 - Vercel 배포용: server/app.js(Express 앱), api/index.js(Vercel 함수 진입), vercel.json(rewrites), .env.example. 로컬은 server/index.js 가 listen.
 - 북마크/로그인: 이메일+비밀번호. 서버가 Supabase Auth 로 가입·로그인 후 토큰(JWT)을 주고, 화면은 Bearer 로 보낸다(서버가 토큰 검증). 테이블 bookmarks(supabase/bookmarks.sql). 화면: /login, 홈의 '내 북마크', 카드·상세의 북마크 버튼. 경기장 순서(고척이 먼저)는 사용자가 그대로 두기로 함.
 - 소셜 로그인: 구글·네이버(서버가 OAuth 처리, /api/auth/:provider/start·callback, 화면 /auth/callback). 키는 GOOGLE_CLIENT_ID/SECRET, NAVER_CLIENT_ID/SECRET(Vercel 환경 변수에도 필요). 네이버는 이메일을 합치지 않고 별도 계정. 키가 없으면 '준비 중' 안내.
+- 구장 9곳(KBO 전체). 추가 7곳은 supabase/stadiums-7.sql 을 SQL Editor 에서 실행해야 반영. 좌석·먹거리는 '예시'.
