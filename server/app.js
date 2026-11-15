@@ -167,8 +167,7 @@ app.get("/api/auth/:provider/callback", async (req, res) => {
     res.redirect(`/auth/callback#${out}`);
   } catch (e) {
     console.warn("소셜 로그인 실패:", e.message ?? e);
-    const reason = String(e.message ?? e).replace(/[^\w:.\- ]/g, "").slice(0, 60);
-    backToLogin(res, `로그인에 실패했어요. 잠시 후 다시 시도해 주세요. (원인: ${reason})`);
+    backToLogin(res, "로그인에 실패했어요. 잠시 후 다시 시도해 주세요.");
   }
 });
 
