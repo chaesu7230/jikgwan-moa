@@ -1,5 +1,6 @@
 import express from "express";
 import stadiumsJson from "../public/data/stadiums.json" with { type: "json" };
+import { randomBytes } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 
 const app = express();
@@ -91,6 +92,83 @@ app.post("/api/auth/login", async (req, res) => {
   const session = await issueToken(c.email, c.password);
   if (!session) return fail(res, 401, "이메일 또는 비밀번호가 맞지 않아요.");
   res.json(session);
+});
+
+// ---- 소셜 로그인 (구글·네이버): 서버가 OAuth 코드 흐름을 처리하고, 확인된 사용자에게 같은 토큰을 준다 ----
+const providers = {
+  google: {
+    authorize: "https://accounts.google.com/o/oauth2/v2/auth",
+    token: "https://oauth2.googleapis.com/token",
+    scope: "openid email",
+    id: () => process.env.GOOGLE_CLIENT_ID, secret: () => process.env.GOOGLE_CLIENT_SECRET,
+    async profile(accessToken) {
+      const r = await fetch("https://openidconnect.googleapis.com/v1/userinfo", { headers: { Authorization: `Bearer ${accessToken}` } });
+      const u = await r.json();
+      if (!u.email || !u.email_verified) throw new Error("인증된 구글 이메일이 없어요.");
+      return { email: u.email.toLowerCase(), display: u.email };
+    },
+  },
+  naver: {
+    authorize: "https://nid.naver.com/oauth2.0/authorize",
+    token: "https://nid.naver.com/oauth2.0/token",
+    scope: "",
+    id: () => process.env.NAVER_CLIENT_ID, secret: () => process.env.NAVER_CLIENT_SECRET,
+    async profile(accessToken) {
+      const r = await fetch("https://openapi.naver.com/v1/nid/me", { headers: { Authorization: `Bearer ${accessToken}` } });
+      const u = (await r.json()).response;
+      if (!u?.id) throw new Error("네이버 사용자 정보를 받지 못했어요.");
+      // 네이버 이메일은 다른 계정과 합치지 않고, 네이버 고유 번호로 별도 계정을 만든다
+      return { email: `naver_${u.id}@naver-login.jikgwan.app`, display: u.email ?? "네이버 사용자" };
+    },
+  },
+};
+
+const origin = (req) => process.env.APP_URL ?? `${req.get("x-forwarded-proto")?.split(",")[0] ?? req.protocol}://${req.get("x-forwarded-host") ?? req.get("host")}`;
+const cookieOf = (req, name) => (req.get("cookie") ?? "").split(/;\s*/).map((c) => c.split("=")).find(([k]) => k === name)?.[1];
+const backToLogin = (res, message) => res.redirect(`/login?error=${encodeURIComponent(message)}`);
+
+app.get("/api/auth/:provider/start", (req, res) => {
+  const p = providers[req.params.provider];
+  if (!p) return fail(res, 404, "지원하지 않는 로그인 방식이에요.");
+  if (!p.id() || !p.secret()) return backToLogin(res, "이 로그인은 아직 준비 중이에요.");
+  const state = randomBytes(16).toString("hex");
+  const q = new URLSearchParams({
+    response_type: "code", client_id: p.id(), state,
+    redirect_uri: `${origin(req)}/api/auth/${req.params.provider}/callback`,
+  });
+  if (p.scope) q.set("scope", p.scope);
+  res.cookie("oauth_state", state, { httpOnly: true, sameSite: "lax", secure: req.protocol === "https" || req.get("x-forwarded-proto") === "https", maxAge: 10 * 60 * 1000 });
+  res.redirect(`${p.authorize}?${q}`);
+});
+
+app.get("/api/auth/:provider/callback", async (req, res) => {
+  const p = providers[req.params.provider];
+  if (!p || !supabase) return backToLogin(res, "로그인에 실패했어요.");
+  const { code, state } = req.query;
+  if (!code || !state || state !== cookieOf(req, "oauth_state")) return backToLogin(res, "로그인이 취소됐거나 만료됐어요. 다시 시도해 주세요.");
+  res.clearCookie("oauth_state");
+  try {
+    const tr = await fetch(p.token, {
+      method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        grant_type: "authorization_code", code: String(code), state: String(state), client_id: p.id(), client_secret: p.secret(),
+        redirect_uri: `${origin(req)}/api/auth/${req.params.provider}/callback`,
+      }),
+    });
+    const t = await tr.json();
+    if (!t.access_token) throw new Error("토큰을 받지 못했어요.");
+    const { email, display } = await p.profile(t.access_token);
+    // 비밀번호 없이 Supabase 로그인 토큰을 만든다(없는 계정은 이때 생성된다)
+    const { data: link, error } = await supabase.auth.admin.generateLink({ type: "magiclink", email });
+    if (error) throw error;
+    const { data, error: e2 } = await newAuthClient().auth.verifyOtp({ token_hash: link.properties.hashed_token, type: "magiclink" });
+    if (e2 || !data.session) throw e2 ?? new Error("세션 생성 실패");
+    const out = new URLSearchParams({ token: data.session.access_token, email: display });
+    res.redirect(`/auth/callback#${out}`);
+  } catch (e) {
+    console.warn("소셜 로그인 실패:", e.message ?? e);
+    backToLogin(res, "로그인에 실패했어요. 잠시 후 다시 시도해 주세요.");
+  }
 });
 
 // 클라이언트가 보낸 사용자 정보는 믿지 않고, 토큰으로 서버가 직접 확인한다

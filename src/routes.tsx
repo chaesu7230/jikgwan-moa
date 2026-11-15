@@ -3,6 +3,7 @@ import App from "./App";
 import Admin from "./pages/Admin";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
+import AuthCallback from "./pages/AuthCallback";
 import About from "./pages/About";
 import Stadium from "./pages/Stadium";
 
@@ -18,6 +19,7 @@ export const routes: RouteObject[] = [
       { path: "/admin", element: <Admin />, handle: { owner: true } },
       { index: true, element: <Home /> },
       { path: "/login", element: <Login /> },
+      { path: "/auth/callback", element: <AuthCallback /> },
       { path: "/about", element: <About /> },
       { path: "/stadium/:id", element: <Stadium /> },
       { path: "*", element: <Home /> },
