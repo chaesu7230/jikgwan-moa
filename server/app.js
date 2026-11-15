@@ -156,7 +156,7 @@ app.get("/api/auth/:provider/callback", async (req, res) => {
       }),
     });
     const t = await tr.json();
-    if (!t.access_token) throw new Error("토큰을 받지 못했어요.");
+    if (!t.access_token) throw new Error(`token:${t.error ?? "none"}`);
     const { email, display } = await p.profile(t.access_token);
     // 비밀번호 없이 Supabase 로그인 토큰을 만든다(없는 계정은 이때 생성된다)
     const { data: link, error } = await supabase.auth.admin.generateLink({ type: "magiclink", email });
@@ -167,7 +167,8 @@ app.get("/api/auth/:provider/callback", async (req, res) => {
     res.redirect(`/auth/callback#${out}`);
   } catch (e) {
     console.warn("소셜 로그인 실패:", e.message ?? e);
-    backToLogin(res, "로그인에 실패했어요. 잠시 후 다시 시도해 주세요.");
+    const reason = String(e.message ?? e).replace(/[^\w:.\- ]/g, "").slice(0, 60);
+    backToLogin(res, `로그인에 실패했어요. 잠시 후 다시 시도해 주세요. (원인: ${reason})`);
   }
 });
 
