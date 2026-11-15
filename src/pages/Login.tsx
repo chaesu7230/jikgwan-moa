@@ -1,0 +1,52 @@
+import { useState, type FormEvent } from "react";
+import { Link, useNavigate } from "react-router";
+import { useAuth } from "../auth";
+
+export default function Login() {
+  const { login } = useAuth();
+  const navigate = useNavigate();
+  const [mode, setMode] = useState<"login" | "signup">("login");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    const msg = await login(mode, email, password);
+    setBusy(false);
+    if (msg) setError(msg); else navigate("/");
+  };
+
+  return (
+    <main className="min-h-screen bg-stone-50 px-5 py-10 text-stone-900" style={{ wordBreak: "keep-all" }}>
+      <div className="mx-auto max-w-sm">
+        <Link to="/" className="text-sm text-emerald-800 underline">← 직관모아 홈</Link>
+        <h1 className="mt-4 text-2xl font-bold">{mode === "login" ? "로그인" : "회원가입"}</h1>
+        <p className="mt-1 text-sm text-stone-600">로그인하면 관심 경기장을 북마크로 저장해 둘 수 있어요.</p>
+        <form onSubmit={submit} className="mt-6 space-y-4 rounded-2xl bg-white p-5 ring-1 ring-stone-200">
+          <div>
+            <label htmlFor="email" className="text-sm font-semibold">이메일 *</label>
+            <input id="email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)}
+              className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2" />
+          </div>
+          <div>
+            <label htmlFor="pw" className="text-sm font-semibold">비밀번호 * <span className="font-normal text-stone-500">(8자 이상)</span></label>
+            <input id="pw" type="password" required minLength={8} autoComplete={mode === "login" ? "current-password" : "new-password"}
+              value={password} onChange={(e) => setPassword(e.target.value)}
+              className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2" />
+          </div>
+          {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+          <button disabled={busy} className="w-full rounded-lg bg-emerald-800 py-3 font-semibold text-white disabled:opacity-60">
+            {busy ? "처리 중…" : mode === "login" ? "로그인" : "가입하기"}
+          </button>
+        </form>
+        <button type="button" onClick={() => { setMode(mode === "login" ? "signup" : "login"); setError(null); }}
+          className="mt-4 text-sm text-emerald-800 underline">
+          {mode === "login" ? "계정이 없어요 → 회원가입" : "이미 계정이 있어요 → 로그인"}
+        </button>
+      </div>
+    </main>
+  );
+}
