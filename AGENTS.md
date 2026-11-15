@@ -7,3 +7,4 @@
 - 백엔드: Express(server/index.js, 8787)가 /api/stadiums, /api/stadiums/:id 제공(Model/Controller 구분). 데이터는 Supabase(stadiums, zones, foods, transit; 스키마·시드 supabase/schema.sql). 테이블이 없으면 public/data/stadiums.json 으로 대체. 키는 SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY(서버 전용).
 - 주의: Express 라 BAZE 호스팅 배포는 불가. 배포는 사용자가 Vercel 에서(서버리스 변환 필요).
 - Vercel 배포용: server/app.js(Express 앱), api/index.js(Vercel 함수 진입), vercel.json(rewrites), .env.example. 로컬은 server/index.js 가 listen.
+- 북마크/로그인: 이메일+비밀번호. 서버가 Supabase Auth 로 가입·로그인 후 토큰(JWT)을 주고, 화면은 Bearer 로 보낸다(서버가 토큰 검증). 테이블 bookmarks(supabase/bookmarks.sql). 화면: /login, 홈의 '내 북마크', 카드·상세의 북마크 버튼. 경기장 순서(고척이 먼저)는 사용자가 그대로 두기로 함.

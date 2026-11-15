@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { FoodCard, ZoneCard } from "../components/Cards";
+import BookmarkButton from "../components/BookmarkButton";
 import { useStadiums } from "../stadiums";
 
 const tabs = ["시야", "먹거리", "교통·주차"] as const;
@@ -30,7 +31,10 @@ export default function Stadium() {
       <header className="px-5 pb-8 pt-6 text-white" style={{ background: s.color }}>
         <div className="mx-auto max-w-4xl">
           <Link to="/" className="text-sm underline-offset-2 hover:underline">← 경기장 목록</Link>
-          <h1 className="mt-4 text-3xl font-bold tracking-tight">{s.name}</h1>
+          <div className="mt-4 flex items-start justify-between gap-3">
+            <h1 className="text-3xl font-bold tracking-tight">{s.name}</h1>
+            <BookmarkButton id={s.id} />
+          </div>
           <p className="mt-1 text-sm opacity-90">{s.team}</p>
           <p className="mt-3 text-sm leading-6">📍 {s.address} · {s.capacity}</p>
           <a href={s.mapUrl} target="_blank" rel="noreferrer" className="mt-4 inline-block rounded-full bg-white px-4 py-2 text-sm font-semibold text-stone-900">지도에서 위치 보기</a>
