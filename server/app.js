@@ -161,7 +161,7 @@ app.get("/api/auth/:provider/callback", async (req, res) => {
     // 비밀번호 없이 Supabase 로그인 토큰을 만든다(없는 계정은 이때 생성된다)
     const { data: link, error } = await supabase.auth.admin.generateLink({ type: "magiclink", email });
     if (error) throw error;
-    const { data, error: e2 } = await newAuthClient().auth.verifyOtp({ token_hash: link.properties.hashed_token, type: "magiclink" });
+    const { data, error: e2 } = await newAuthClient().auth.verifyOtp({ token_hash: link.properties.hashed_token, type: "email" });
     if (e2 || !data.session) throw e2 ?? new Error("세션 생성 실패");
     const out = new URLSearchParams({ token: data.session.access_token, email: display });
     res.redirect(`/auth/callback#${out}`);
