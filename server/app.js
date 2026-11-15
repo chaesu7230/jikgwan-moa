@@ -10,7 +10,12 @@ const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const supabase = url && key ? createClient(url, key, { auth: { persistSession: false } }) : null;
 
 // Supabase 테이블이 아직 없거나 연결이 안 될 때 쓰는 예비 데이터
-const fallback = () => stadiumsJson;
+const fallback = () => [...stadiumsJson].sort(byOrder);
+
+// 화면에 보여 줄 순서(지역 순). 목록에 없는 경기장은 맨 뒤에 둔다
+const ORDER = ["jamsil", "gocheok", "incheon", "suwon", "daejeon", "daegu", "sajik", "changwon", "gwangju"];
+const rank = (id) => (ORDER.includes(id) ? ORDER.indexOf(id) : ORDER.length);
+const byOrder = (a, b) => rank(a.id) - rank(b.id);
 
 const toStadium = (s, zones, foods, transit) => ({
   id: s.id, name: s.name, team: s.team, address: s.address, capacity: s.capacity, color: s.color,
@@ -28,7 +33,7 @@ async function loadAll() {
     ["stadiums", "zones", "foods", "transit"].map((n) => supabase.from(n).select("*").order(n === "stadiums" ? "id" : "id")),
   );
   for (const r of [s, z, f, t]) if (r.error) throw r.error;
-  return s.data.map((x) => toStadium(x, z.data, f.data, t.data));
+  return s.data.map((x) => toStadium(x, z.data, f.data, t.data)).sort(byOrder);
 }
 
 async function getStadiums() {
