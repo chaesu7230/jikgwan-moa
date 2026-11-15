@@ -1,44 +1,40 @@
-// _base 첫 화면 견본: 소유자 설정(공지·영업시간)을 읽어 보여 주고, 문의를 서버에 저장한다. 새 템플릿은 통째로 바꾼다.
-import { useState, type FormEvent } from "react";
-import { content, settings } from "../content";
-import { api } from "../lib/api";
-import { usePublicSettings } from "../lib/data";
-import { describeSetting } from "../lib/settings";
+import { Link } from "react-router";
+import { StadiumCard } from "../components/Cards";
+import { useStadiums } from "../stadiums";
 
 export default function Home() {
-  const s = usePublicSettings(settings);
-  const [sent, setSent] = useState<{ code?: string; error?: string; busy?: boolean }>({});
-  async function submit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const form = e.currentTarget;
-    setSent({ busy: true });
-    try {
-      const r = await api<{ code: string }>("/api/inquiries", { method: "POST", body: JSON.stringify(Object.fromEntries(new FormData(form))) });
-      form.reset();
-      setSent({ code: r.code });
-    } catch (err) { setSent({ error: (err as Error).message }); }
-  }
+  const { data: stadiums, error } = useStadiums();
   return (
-    <main className="mx-auto grid max-w-xl gap-8 px-gutter py-12">
-      {s.notice && <p className="rounded-control bg-ground-2 px-4 py-2 text-step--1" role="note">{s.notice}</p>}
-      <header>
-        <h1 className="font-display text-step-4 font-semibold leading-heading tracking-heading">{content.title}</h1>
-        <p className="mt-2 text-ink-2">
-          {describeSetting(settings.hours, s.hours)} · {describeSetting(settings.closed, s.closed)} 휴무
-          {!s.open && " · 지금은 온라인 접수를 잠시 멈췄어요"}
-        </p>
+    <main className="min-h-screen bg-stone-50 text-stone-900" style={{ wordBreak: "keep-all" }}>
+      <header className="bg-emerald-900 px-5 pb-14 pt-10 text-white">
+        <div className="mx-auto max-w-4xl">
+          <p className="text-sm text-emerald-200">⚾ 직관모아</p>
+          <h1 className="mt-3 text-3xl font-bold leading-tight tracking-tight sm:text-5xl">야구 직관의 모든 정보,<br />한곳에 모아!</h1>
+          <p className="mt-4 max-w-xl leading-7 text-emerald-100">좌석 시야, 구장 먹거리, 교통·주차까지. 처음 가는 야구장도 여러 사이트를 뒤지지 않고 준비해요.</p>
+        </div>
       </header>
-      {sent.code ? (
-        <p className="rounded-card border border-ok/30 bg-ok/10 p-5" role="status">문의를 보냈어요. 접수 번호 <b className="font-mono">{sent.code}</b></p>
-      ) : (
-        <form onSubmit={submit} className="grid gap-4">
-          <label className="grid gap-1.5"><span className="font-medium">이름</span><input name="name" required autoComplete="name" className="px-3" /></label>
-          <label className="grid gap-1.5"><span className="font-medium">연락처</span><input name="contact" required placeholder="010-0000-0000" className="px-3" /></label>
-          <label className="grid gap-1.5"><span className="font-medium">문의 내용</span><textarea name="message" required rows={4} className="px-3 py-2" /></label>
-          {sent.error && <p className="text-step--1 text-danger" role="alert">{sent.error}</p>}
-          <button disabled={sent.busy || !s.open} className="h-control rounded-control bg-accent font-medium text-on-accent hover:opacity-90 disabled:opacity-50">{sent.busy ? "보내는 중…" : "문의 보내기"}</button>
-        </form>
-      )}
+      <section className="mx-auto -mt-8 max-w-4xl px-5 pb-16">
+        <h2 className="sr-only">경기장 선택</h2>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {error && <p className="rounded-xl bg-white p-4">정보를 불러오지 못했어요. 새로고침해 주세요.</p>}
+          {!stadiums && !error && <p className="rounded-xl bg-white p-4 text-stone-500">불러오는 중이에요…</p>}
+          {stadiums?.map((s) => (
+            <Link key={s.id} to={`/stadium/${s.id}`} className="group overflow-hidden rounded-2xl bg-white shadow-md ring-1 ring-stone-200 transition hover:-translate-y-1 hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700">
+              <StadiumCard stadium={s} />
+            </Link>
+          ))}
+        </div>
+        <ol className="mt-12 grid gap-3 text-sm sm:grid-cols-3">
+          {[["1", "경기장 선택", "방문할 구장을 골라요"], ["2", "탭으로 탐색", "시야·먹거리·교통을 확인해요"], ["3", "계획 체크", "준비물을 체크리스트로 정리해요"]].map(([n, t, d]) => (
+            <li key={n} className="rounded-xl bg-white p-4 ring-1 ring-stone-200">
+              <span className="text-emerald-800 font-bold">STEP {n}</span>
+              <p className="mt-1 font-semibold">{t}</p>
+              <p className="text-stone-600">{d}</p>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-10 text-xs text-stone-500"><Link to="/about" className="mr-2 font-semibold text-emerald-800 underline">서비스 기획 소개</Link>현재 잠실야구장·고척스카이돔 2곳을 제공해요. 표시된 “예시” 정보는 공식 안내로 확인해 주세요.</p>
+      </section>
     </main>
   );
 }
