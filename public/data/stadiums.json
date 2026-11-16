@@ -148,62 +148,53 @@
     "address": "인천 미추홀구 매소홀로 618",
     "capacity": "약 2만 3천 석",
     "color": "#ce0e2d",
-    "intro": "2002년 개장한 구장으로 인천문학경기장 안에 있어요.",
+    "intro": "2002년 개장한 구장으로 인천문학경기장 안에 있어요. 외야 바비큐 등 다양한 관람 형태가 있어요.",
     "zones": [
       {
-        "name": "1루 내야석",
-        "side": "1루",
-        "feature": "내야에서 경기 전체가 가까이 보이는 구역.",
-        "tip": "예시: 좌석 위치별 시야는 후기로 확인하세요",
-        "link": "https://search.naver.com/search.naver?query=%EC%9D%B8%EC%B2%9CSSG%EB%9E%9C%EB%8D%94%EC%8A%A4%ED%95%84%EB%93%9C%201%EB%A3%A8%20%EB%82%B4%EC%95%BC%EC%84%9D%20%EC%8B%9C%EC%95%BC"
+        "name": "경기 전체를 보기 좋은 곳",
+        "side": "중앙",
+        "feature": "중앙 내야, 포수 뒤쪽",
+        "tip": "참고용 추천이에요. 블록·열별 실제 시야는 후기 사진으로 확인하세요",
+        "link": "https://search.naver.com/search.naver?query=%EC%9D%B8%EC%B2%9CSSG%EB%9E%9C%EB%8D%94%EC%8A%A4%ED%95%84%EB%93%9C%20%EA%B2%BD%EA%B8%B0%20%EC%A0%84%EC%B2%B4%EB%A5%BC%20%EB%B3%B4%EA%B8%B0%20%EC%A2%8B%EC%9D%80%20%EA%B3%B3%20%EC%8B%9C%EC%95%BC"
       },
       {
-        "name": "3루 내야석",
-        "side": "3루",
-        "feature": "반대편 내야에서 보는 구역. 원정 응원석이 있는 경우가 많아요.",
-        "tip": "예시: 응원 구역은 경기마다 달라질 수 있어요",
-        "link": "https://search.naver.com/search.naver?query=%EC%9D%B8%EC%B2%9CSSG%EB%9E%9C%EB%8D%94%EC%8A%A4%ED%95%84%EB%93%9C%203%EB%A3%A8%20%EB%82%B4%EC%95%BC%EC%84%9D%20%EC%8B%9C%EC%95%BC"
+        "name": "선수 가까이·응원",
+        "side": "내야 하단",
+        "feature": "내야 하단, 응원단 인근",
+        "tip": "참고용 추천이에요. 블록·열별 실제 시야는 후기 사진으로 확인하세요",
+        "link": "https://search.naver.com/search.naver?query=%EC%9D%B8%EC%B2%9CSSG%EB%9E%9C%EB%8D%94%EC%8A%A4%ED%95%84%EB%93%9C%20%EC%84%A0%EC%88%98%20%EA%B0%80%EA%B9%8C%EC%9D%B4%C2%B7%EC%9D%91%EC%9B%90%20%EC%8B%9C%EC%95%BC"
       },
       {
-        "name": "중앙 지정석",
-        "side": "포수 뒤",
-        "feature": "투구와 스트라이크 존이 잘 보이는 구역.",
-        "tip": "예시: 그물 위치에 따라 시야가 달라져요",
-        "link": "https://search.naver.com/search.naver?query=%EC%9D%B8%EC%B2%9CSSG%EB%9E%9C%EB%8D%94%EC%8A%A4%ED%95%84%EB%93%9C%20%EC%A4%91%EC%95%99%20%EC%A7%80%EC%A0%95%EC%84%9D%20%EC%8B%9C%EC%95%BC"
-      },
-      {
-        "name": "외야석",
-        "side": "외야",
-        "feature": "가격 부담이 적고 여유롭게 즐기는 구역.",
-        "tip": "예시: 전광판 위치를 확인하세요",
-        "link": "https://search.naver.com/search.naver?query=%EC%9D%B8%EC%B2%9CSSG%EB%9E%9C%EB%8D%94%EC%8A%A4%ED%95%84%EB%93%9C%20%EC%99%B8%EC%95%BC%EC%84%9D%20%EC%8B%9C%EC%95%BC"
+        "name": "확인할 점",
+        "side": "주의",
+        "feature": "외야는 투구 관찰보다 분위기·홈런 관람에 어울려요",
+        "tip": "참고용 추천이에요. 블록·열별 실제 시야는 후기 사진으로 확인하세요",
+        "link": "https://search.naver.com/search.naver?query=%EC%9D%B8%EC%B2%9CSSG%EB%9E%9C%EB%8D%94%EC%8A%A4%ED%95%84%EB%93%9C%20%ED%99%95%EC%9D%B8%ED%95%A0%20%EC%A0%90%20%EC%8B%9C%EC%95%BC"
       }
     ],
     "foods": [
       {
-        "name": "치킨·맥주",
-        "where": "내야 콘코스 (예시)",
-        "note": "경기 전에 미리 사 두면 편해요"
+        "name": "스테이션 크림새우",
+        "where": "구장 내부",
+        "note": "구장 내부 메뉴 중심으로 동선을 잡기 좋아요"
       },
       {
-        "name": "분식·간식",
-        "where": "외야 매점 (예시)",
-        "note": "메뉴와 위치는 공식 안내를 확인하세요"
-      },
-      {
-        "name": "구장 주변 식당",
-        "where": "구장 인근 (예시)",
-        "note": "경기 전 식사는 일찍 가는 게 좋아요"
+        "name": "치킨·분식",
+        "where": "구장 내부 (예시)",
+        "note": "매장은 시즌마다 달라질 수 있어요"
       }
     ],
     "transit": [
       {
         "title": "지하철",
-        "body": "인천1호선 문학경기장역 2번 출구에서 도보 약 5분"
+        "body": "인천1호선 문학경기장역에서 도보"
+      },
+      {
+        "title": "버스·터미널",
+        "body": "인천종합터미널에서 지하철 연계 또는 도보 이동"
       }
     ],
     "parking": [
-      "주차면이 약 4천 면으로 비교적 넉넉한 편이에요.",
       "공식 안내에서 주차 요금과 만차 여부를 확인하세요."
     ],
     "mapUrl": "https://map.kakao.com/?q=%EC%9D%B8%EC%B2%9CSSG%EB%9E%9C%EB%8D%94%EC%8A%A4%ED%95%84%EB%93%9C"
@@ -212,66 +203,59 @@
     "id": "suwon",
     "name": "수원KT위즈파크",
     "team": "kt 위즈",
-    "address": "경기 수원시 장안구 경수대로 839",
+    "address": "경기 수원시 장안구 경수대로 893",
     "capacity": "약 2만 2천 석",
     "color": "#111111",
-    "intro": "1989년 개장해 2014년 리모델링한 구장이에요.",
+    "intro": "1989년 개장해 2014년 리모델링한 구장이에요. 경기일에는 주차 사전예약제를 운영해요.",
     "zones": [
       {
-        "name": "1루 내야석",
-        "side": "1루",
-        "feature": "내야에서 경기 전체가 가까이 보이는 구역.",
-        "tip": "예시: 좌석 위치별 시야는 후기로 확인하세요",
-        "link": "https://search.naver.com/search.naver?query=%EC%88%98%EC%9B%90KT%EC%9C%84%EC%A6%88%ED%8C%8C%ED%81%AC%201%EB%A3%A8%20%EB%82%B4%EC%95%BC%EC%84%9D%20%EC%8B%9C%EC%95%BC"
+        "name": "경기 전체를 보기 좋은 곳",
+        "side": "중앙",
+        "feature": "중앙 내야, 중앙 상층",
+        "tip": "참고용 추천이에요. 블록·열별 실제 시야는 후기 사진으로 확인하세요",
+        "link": "https://search.naver.com/search.naver?query=%EC%88%98%EC%9B%90KT%EC%9C%84%EC%A6%88%ED%8C%8C%ED%81%AC%20%EA%B2%BD%EA%B8%B0%20%EC%A0%84%EC%B2%B4%EB%A5%BC%20%EB%B3%B4%EA%B8%B0%20%EC%A2%8B%EC%9D%80%20%EA%B3%B3%20%EC%8B%9C%EC%95%BC"
       },
       {
-        "name": "3루 내야석",
-        "side": "3루",
-        "feature": "반대편 내야에서 보는 구역. 원정 응원석이 있는 경우가 많아요.",
-        "tip": "예시: 응원 구역은 경기마다 달라질 수 있어요",
-        "link": "https://search.naver.com/search.naver?query=%EC%88%98%EC%9B%90KT%EC%9C%84%EC%A6%88%ED%8C%8C%ED%81%AC%203%EB%A3%A8%20%EB%82%B4%EC%95%BC%EC%84%9D%20%EC%8B%9C%EC%95%BC"
+        "name": "선수 가까이·응원",
+        "side": "내야 하단",
+        "feature": "내야 하단, 응원단 인근",
+        "tip": "참고용 추천이에요. 블록·열별 실제 시야는 후기 사진으로 확인하세요",
+        "link": "https://search.naver.com/search.naver?query=%EC%88%98%EC%9B%90KT%EC%9C%84%EC%A6%88%ED%8C%8C%ED%81%AC%20%EC%84%A0%EC%88%98%20%EA%B0%80%EA%B9%8C%EC%9D%B4%C2%B7%EC%9D%91%EC%9B%90%20%EC%8B%9C%EC%95%BC"
       },
       {
-        "name": "중앙 지정석",
-        "side": "포수 뒤",
-        "feature": "투구와 스트라이크 존이 잘 보이는 구역.",
-        "tip": "예시: 그물 위치에 따라 시야가 달라져요",
-        "link": "https://search.naver.com/search.naver?query=%EC%88%98%EC%9B%90KT%EC%9C%84%EC%A6%88%ED%8C%8C%ED%81%AC%20%EC%A4%91%EC%95%99%20%EC%A7%80%EC%A0%95%EC%84%9D%20%EC%8B%9C%EC%95%BC"
-      },
-      {
-        "name": "외야석",
-        "side": "외야",
-        "feature": "가격 부담이 적고 여유롭게 즐기는 구역.",
-        "tip": "예시: 전광판 위치를 확인하세요",
-        "link": "https://search.naver.com/search.naver?query=%EC%88%98%EC%9B%90KT%EC%9C%84%EC%A6%88%ED%8C%8C%ED%81%AC%20%EC%99%B8%EC%95%BC%EC%84%9D%20%EC%8B%9C%EC%95%BC"
+        "name": "확인할 점",
+        "side": "주의",
+        "feature": "앞열 난간과 응원단 위치를 확인하세요",
+        "tip": "참고용 추천이에요. 블록·열별 실제 시야는 후기 사진으로 확인하세요",
+        "link": "https://search.naver.com/search.naver?query=%EC%88%98%EC%9B%90KT%EC%9C%84%EC%A6%88%ED%8C%8C%ED%81%AC%20%ED%99%95%EC%9D%B8%ED%95%A0%20%EC%A0%90%20%EC%8B%9C%EC%95%BC"
       }
     ],
     "foods": [
       {
-        "name": "치킨·맥주",
-        "where": "내야 콘코스 (예시)",
-        "note": "경기 전에 미리 사 두면 편해요"
+        "name": "보영만두 군만두·쫄면",
+        "where": "구장 내부 (후기 기반)",
+        "note": "최신 입점 여부는 공식 안내로 확인하세요"
       },
       {
-        "name": "분식·간식",
-        "where": "외야 매점 (예시)",
-        "note": "메뉴와 위치는 공식 안내를 확인하세요"
+        "name": "통닭·피자·고기류",
+        "where": "구장 내부 (후기 기반)",
+        "note": "최신 입점 여부는 공식 안내로 확인하세요"
       },
       {
-        "name": "구장 주변 식당",
-        "where": "구장 인근 (예시)",
-        "note": "경기 전 식사는 일찍 가는 게 좋아요"
+        "name": "수원 통닭거리 음식",
+        "where": "구장 밖 (별도 코스)",
+        "note": "포장해서 가는 별도 방문 코스로 보세요"
       }
     ],
     "transit": [
       {
         "title": "대중교통",
-        "body": "인근에 지하철역이 없어 버스 이용을 권장해요. 노선은 지도 앱으로 확인하세요."
+        "body": "수원역·화서역·성균관대역에서 버스·택시로 이동해요."
       }
     ],
     "parking": [
-      "주차면은 약 1,300면이에요.",
-      "공식 안내에서 주차 요금과 만차 여부를 확인하세요."
+      "경기일 수원종합운동장 주차장은 사전예약 차량만 이용할 수 있어요.",
+      "예약 방법은 구단 공식 안내를 확인하세요."
     ],
     "mapUrl": "https://map.kakao.com/?q=%EC%88%98%EC%9B%90KT%EC%9C%84%EC%A6%88%ED%8C%8C%ED%81%AC"
   },
@@ -282,62 +266,53 @@
     "address": "대구 수성구 야구전설로 1",
     "capacity": "약 2만 4천 석",
     "color": "#074ca1",
-    "intro": "2016년 개장한 국내 최초의 팔각형 구장이에요.",
+    "intro": "2016년 개장한 국내 최초의 팔각형 구장이에요. 대구 도시철도 2호선으로 갈 수 있어요.",
     "zones": [
       {
-        "name": "1루 내야석",
-        "side": "1루",
-        "feature": "내야에서 경기 전체가 가까이 보이는 구역.",
-        "tip": "예시: 좌석 위치별 시야는 후기로 확인하세요",
-        "link": "https://search.naver.com/search.naver?query=%EB%8C%80%EA%B5%AC%EC%82%BC%EC%84%B1%EB%9D%BC%EC%9D%B4%EC%98%A8%EC%A6%88%ED%8C%8C%ED%81%AC%201%EB%A3%A8%20%EB%82%B4%EC%95%BC%EC%84%9D%20%EC%8B%9C%EC%95%BC"
+        "name": "경기 전체를 보기 좋은 곳",
+        "side": "중앙",
+        "feature": "중앙 내야, 중앙 상층",
+        "tip": "참고용 추천이에요. 블록·열별 실제 시야는 후기 사진으로 확인하세요",
+        "link": "https://search.naver.com/search.naver?query=%EB%8C%80%EA%B5%AC%EC%82%BC%EC%84%B1%EB%9D%BC%EC%9D%B4%EC%98%A8%EC%A6%88%ED%8C%8C%ED%81%AC%20%EA%B2%BD%EA%B8%B0%20%EC%A0%84%EC%B2%B4%EB%A5%BC%20%EB%B3%B4%EA%B8%B0%20%EC%A2%8B%EC%9D%80%20%EA%B3%B3%20%EC%8B%9C%EC%95%BC"
       },
       {
-        "name": "3루 내야석",
-        "side": "3루",
-        "feature": "반대편 내야에서 보는 구역. 원정 응원석이 있는 경우가 많아요.",
-        "tip": "예시: 응원 구역은 경기마다 달라질 수 있어요",
-        "link": "https://search.naver.com/search.naver?query=%EB%8C%80%EA%B5%AC%EC%82%BC%EC%84%B1%EB%9D%BC%EC%9D%B4%EC%98%A8%EC%A6%88%ED%8C%8C%ED%81%AC%203%EB%A3%A8%20%EB%82%B4%EC%95%BC%EC%84%9D%20%EC%8B%9C%EC%95%BC"
+        "name": "선수 가까이·응원",
+        "side": "내야 하단",
+        "feature": "내야 하단, 응원단 인근",
+        "tip": "참고용 추천이에요. 블록·열별 실제 시야는 후기 사진으로 확인하세요",
+        "link": "https://search.naver.com/search.naver?query=%EB%8C%80%EA%B5%AC%EC%82%BC%EC%84%B1%EB%9D%BC%EC%9D%B4%EC%98%A8%EC%A6%88%ED%8C%8C%ED%81%AC%20%EC%84%A0%EC%88%98%20%EA%B0%80%EA%B9%8C%EC%9D%B4%C2%B7%EC%9D%91%EC%9B%90%20%EC%8B%9C%EC%95%BC"
       },
       {
-        "name": "중앙 지정석",
-        "side": "포수 뒤",
-        "feature": "투구와 스트라이크 존이 잘 보이는 구역.",
-        "tip": "예시: 그물 위치에 따라 시야가 달라져요",
-        "link": "https://search.naver.com/search.naver?query=%EB%8C%80%EA%B5%AC%EC%82%BC%EC%84%B1%EB%9D%BC%EC%9D%B4%EC%98%A8%EC%A6%88%ED%8C%8C%ED%81%AC%20%EC%A4%91%EC%95%99%20%EC%A7%80%EC%A0%95%EC%84%9D%20%EC%8B%9C%EC%95%BC"
-      },
-      {
-        "name": "외야석",
-        "side": "외야",
-        "feature": "가격 부담이 적고 여유롭게 즐기는 구역.",
-        "tip": "예시: 전광판 위치를 확인하세요",
-        "link": "https://search.naver.com/search.naver?query=%EB%8C%80%EA%B5%AC%EC%82%BC%EC%84%B1%EB%9D%BC%EC%9D%B4%EC%98%A8%EC%A6%88%ED%8C%8C%ED%81%AC%20%EC%99%B8%EC%95%BC%EC%84%9D%20%EC%8B%9C%EC%95%BC"
+        "name": "확인할 점",
+        "side": "주의",
+        "feature": "낮 경기는 햇빛과 상층 앞열 난간을 확인하세요",
+        "tip": "참고용 추천이에요. 블록·열별 실제 시야는 후기 사진으로 확인하세요",
+        "link": "https://search.naver.com/search.naver?query=%EB%8C%80%EA%B5%AC%EC%82%BC%EC%84%B1%EB%9D%BC%EC%9D%B4%EC%98%A8%EC%A6%88%ED%8C%8C%ED%81%AC%20%ED%99%95%EC%9D%B8%ED%95%A0%20%EC%A0%90%20%EC%8B%9C%EC%95%BC"
       }
     ],
     "foods": [
       {
-        "name": "치킨·맥주",
-        "where": "내야 콘코스 (예시)",
-        "note": "경기 전에 미리 사 두면 편해요"
+        "name": "치킨·떡볶이·튀김",
+        "where": "구장 내부",
+        "note": "구체적인 매장은 시즌 입점 안내를 확인하세요"
       },
       {
-        "name": "분식·간식",
-        "where": "외야 매점 (예시)",
-        "note": "메뉴와 위치는 공식 안내를 확인하세요"
-      },
-      {
-        "name": "구장 주변 식당",
-        "where": "구장 인근 (예시)",
-        "note": "경기 전 식사는 일찍 가는 게 좋아요"
+        "name": "버거·커피류",
+        "where": "구장 내부",
+        "note": "구체적인 매장은 시즌 입점 안내를 확인하세요"
       }
     ],
     "transit": [
       {
         "title": "지하철",
-        "body": "대구2호선 수성알파시티역과 이어져 있어요."
+        "body": "2호선 대공원역에서 도보로 이동해요."
+      },
+      {
+        "title": "귀가 팁",
+        "body": "경기 종료 후 지하철 탑승 대기 시간을 고려하세요."
       }
     ],
     "parking": [
-      "주차면은 약 1,100면이에요.",
       "공식 안내에서 주차 요금과 만차 여부를 확인하세요."
     ],
     "mapUrl": "https://map.kakao.com/?q=%EB%8C%80%EA%B5%AC%EC%82%BC%EC%84%B1%EB%9D%BC%EC%9D%B4%EC%98%A8%EC%A6%88%ED%8C%8C%ED%81%AC"
@@ -349,63 +324,59 @@
     "address": "광주 북구 서림로 10",
     "capacity": "약 2만 500석",
     "color": "#ea0029",
-    "intro": "국내 최초의 개방형 야구장이에요. 2014년에 개장했어요.",
+    "intro": "국내 최초의 개방형 야구장으로 2014년에 개장했어요.",
     "zones": [
       {
-        "name": "1루 내야석",
-        "side": "1루",
-        "feature": "내야에서 경기 전체가 가까이 보이는 구역.",
-        "tip": "예시: 좌석 위치별 시야는 후기로 확인하세요",
-        "link": "https://search.naver.com/search.naver?query=%EA%B4%91%EC%A3%BC-%EA%B8%B0%EC%95%84%EC%B1%94%ED%94%BC%EC%96%B8%EC%8A%A4%ED%95%84%EB%93%9C%201%EB%A3%A8%20%EB%82%B4%EC%95%BC%EC%84%9D%20%EC%8B%9C%EC%95%BC"
+        "name": "경기 전체를 보기 좋은 곳",
+        "side": "중앙",
+        "feature": "중앙 내야, 포수 뒤쪽",
+        "tip": "참고용 추천이에요. 블록·열별 실제 시야는 후기 사진으로 확인하세요",
+        "link": "https://search.naver.com/search.naver?query=%EA%B4%91%EC%A3%BC-%EA%B8%B0%EC%95%84%EC%B1%94%ED%94%BC%EC%96%B8%EC%8A%A4%ED%95%84%EB%93%9C%20%EA%B2%BD%EA%B8%B0%20%EC%A0%84%EC%B2%B4%EB%A5%BC%20%EB%B3%B4%EA%B8%B0%20%EC%A2%8B%EC%9D%80%20%EA%B3%B3%20%EC%8B%9C%EC%95%BC"
       },
       {
-        "name": "3루 내야석",
-        "side": "3루",
-        "feature": "반대편 내야에서 보는 구역. 원정 응원석이 있는 경우가 많아요.",
-        "tip": "예시: 응원 구역은 경기마다 달라질 수 있어요",
-        "link": "https://search.naver.com/search.naver?query=%EA%B4%91%EC%A3%BC-%EA%B8%B0%EC%95%84%EC%B1%94%ED%94%BC%EC%96%B8%EC%8A%A4%ED%95%84%EB%93%9C%203%EB%A3%A8%20%EB%82%B4%EC%95%BC%EC%84%9D%20%EC%8B%9C%EC%95%BC"
+        "name": "선수 가까이·응원",
+        "side": "내야 하단",
+        "feature": "내야 하단, 응원단 인근",
+        "tip": "참고용 추천이에요. 블록·열별 실제 시야는 후기 사진으로 확인하세요",
+        "link": "https://search.naver.com/search.naver?query=%EA%B4%91%EC%A3%BC-%EA%B8%B0%EC%95%84%EC%B1%94%ED%94%BC%EC%96%B8%EC%8A%A4%ED%95%84%EB%93%9C%20%EC%84%A0%EC%88%98%20%EA%B0%80%EA%B9%8C%EC%9D%B4%C2%B7%EC%9D%91%EC%9B%90%20%EC%8B%9C%EC%95%BC"
       },
       {
-        "name": "중앙 지정석",
-        "side": "포수 뒤",
-        "feature": "투구와 스트라이크 존이 잘 보이는 구역.",
-        "tip": "예시: 그물 위치에 따라 시야가 달라져요",
-        "link": "https://search.naver.com/search.naver?query=%EA%B4%91%EC%A3%BC-%EA%B8%B0%EC%95%84%EC%B1%94%ED%94%BC%EC%96%B8%EC%8A%A4%ED%95%84%EB%93%9C%20%EC%A4%91%EC%95%99%20%EC%A7%80%EC%A0%95%EC%84%9D%20%EC%8B%9C%EC%95%BC"
-      },
-      {
-        "name": "외야석",
-        "side": "외야",
-        "feature": "가격 부담이 적고 여유롭게 즐기는 구역.",
-        "tip": "예시: 전광판 위치를 확인하세요",
-        "link": "https://search.naver.com/search.naver?query=%EA%B4%91%EC%A3%BC-%EA%B8%B0%EC%95%84%EC%B1%94%ED%94%BC%EC%96%B8%EC%8A%A4%ED%95%84%EB%93%9C%20%EC%99%B8%EC%95%BC%EC%84%9D%20%EC%8B%9C%EC%95%BC"
+        "name": "확인할 점",
+        "side": "주의",
+        "feature": "좌석 방향에 따른 햇빛, 응원 관중에 가리는 시야를 확인하세요",
+        "tip": "참고용 추천이에요. 블록·열별 실제 시야는 후기 사진으로 확인하세요",
+        "link": "https://search.naver.com/search.naver?query=%EA%B4%91%EC%A3%BC-%EA%B8%B0%EC%95%84%EC%B1%94%ED%94%BC%EC%96%B8%EC%8A%A4%ED%95%84%EB%93%9C%20%ED%99%95%EC%9D%B8%ED%95%A0%20%EC%A0%90%20%EC%8B%9C%EC%95%BC"
       }
     ],
     "foods": [
       {
-        "name": "치킨·맥주",
-        "where": "내야 콘코스 (예시)",
-        "note": "경기 전에 미리 사 두면 편해요"
+        "name": "떡볶이·치킨·크림새우류",
+        "where": "구장 내부 (후기 기반)",
+        "note": "최신 입점 여부는 공식 안내로 확인하세요"
       },
       {
-        "name": "분식·간식",
-        "where": "외야 매점 (예시)",
-        "note": "메뉴와 위치는 공식 안내를 확인하세요"
+        "name": "양동시장 통닭·상추튀김",
+        "where": "구장 밖 (별도 코스)",
+        "note": "별도로 이동해서 즐기는 코스예요"
       },
       {
-        "name": "구장 주변 식당",
-        "where": "구장 인근 (예시)",
-        "note": "경기 전 식사는 일찍 가는 게 좋아요"
+        "name": "궁전제과 빵",
+        "where": "구장 밖 (별도 코스)",
+        "note": "별도로 이동해서 즐기는 코스예요"
       }
     ],
     "transit": [
       {
-        "title": "지하철",
-        "body": "광주1호선 문화전당역에서 내려 버스로 환승해요."
+        "title": "버스·택시",
+        "body": "유스퀘어에서 버스·택시로 이동해요."
+      },
+      {
+        "title": "기차·지하철",
+        "body": "광주송정역에서 버스 또는 지하철+버스로 이동해요."
       }
     ],
     "parking": [
-      "주차면은 약 1,100면이에요.",
-      "공식 안내에서 주차 요금과 만차 여부를 확인하세요."
+      "구단 안내에서 유스퀘어·광주송정역 출발 경로를 확인하세요."
     ],
     "mapUrl": "https://map.kakao.com/?q=%EA%B4%91%EC%A3%BC-%EA%B8%B0%EC%95%84%EC%B1%94%ED%94%BC%EC%96%B8%EC%8A%A4%ED%95%84%EB%93%9C"
   },
@@ -416,63 +387,54 @@
     "address": "부산 동래구 사직로 45",
     "capacity": "약 2만 4천 5백 석",
     "color": "#041e42",
-    "intro": "1985년 개장해 사직종합운동장 안에 있는 구장이에요.",
+    "intro": "1985년 개장해 사직종합운동장 안에 있는 구장이에요. 도시철도 3호선으로 갈 수 있어요.",
     "zones": [
       {
-        "name": "1루 내야석",
-        "side": "1루",
-        "feature": "내야에서 경기 전체가 가까이 보이는 구역.",
-        "tip": "예시: 좌석 위치별 시야는 후기로 확인하세요",
-        "link": "https://search.naver.com/search.naver?query=%EC%82%AC%EC%A7%81%EC%95%BC%EA%B5%AC%EC%9E%A5%201%EB%A3%A8%20%EB%82%B4%EC%95%BC%EC%84%9D%20%EC%8B%9C%EC%95%BC"
+        "name": "경기 전체를 보기 좋은 곳",
+        "side": "중앙",
+        "feature": "중앙 내야 중단, 중앙 상층",
+        "tip": "참고용 추천이에요. 블록·열별 실제 시야는 후기 사진으로 확인하세요",
+        "link": "https://search.naver.com/search.naver?query=%EC%82%AC%EC%A7%81%EC%95%BC%EA%B5%AC%EC%9E%A5%20%EA%B2%BD%EA%B8%B0%20%EC%A0%84%EC%B2%B4%EB%A5%BC%20%EB%B3%B4%EA%B8%B0%20%EC%A2%8B%EC%9D%80%20%EA%B3%B3%20%EC%8B%9C%EC%95%BC"
       },
       {
-        "name": "3루 내야석",
-        "side": "3루",
-        "feature": "반대편 내야에서 보는 구역. 원정 응원석이 있는 경우가 많아요.",
-        "tip": "예시: 응원 구역은 경기마다 달라질 수 있어요",
-        "link": "https://search.naver.com/search.naver?query=%EC%82%AC%EC%A7%81%EC%95%BC%EA%B5%AC%EC%9E%A5%203%EB%A3%A8%20%EB%82%B4%EC%95%BC%EC%84%9D%20%EC%8B%9C%EC%95%BC"
+        "name": "선수 가까이·응원",
+        "side": "내야 하단",
+        "feature": "내야 하단, 응원단 인근",
+        "tip": "참고용 추천이에요. 블록·열별 실제 시야는 후기 사진으로 확인하세요",
+        "link": "https://search.naver.com/search.naver?query=%EC%82%AC%EC%A7%81%EC%95%BC%EA%B5%AC%EC%9E%A5%20%EC%84%A0%EC%88%98%20%EA%B0%80%EA%B9%8C%EC%9D%B4%C2%B7%EC%9D%91%EC%9B%90%20%EC%8B%9C%EC%95%BC"
       },
       {
-        "name": "중앙 지정석",
-        "side": "포수 뒤",
-        "feature": "투구와 스트라이크 존이 잘 보이는 구역.",
-        "tip": "예시: 그물 위치에 따라 시야가 달라져요",
-        "link": "https://search.naver.com/search.naver?query=%EC%82%AC%EC%A7%81%EC%95%BC%EA%B5%AC%EC%9E%A5%20%EC%A4%91%EC%95%99%20%EC%A7%80%EC%A0%95%EC%84%9D%20%EC%8B%9C%EC%95%BC"
-      },
-      {
-        "name": "외야석",
-        "side": "외야",
-        "feature": "가격 부담이 적고 여유롭게 즐기는 구역.",
-        "tip": "예시: 전광판 위치를 확인하세요",
-        "link": "https://search.naver.com/search.naver?query=%EC%82%AC%EC%A7%81%EC%95%BC%EA%B5%AC%EC%9E%A5%20%EC%99%B8%EC%95%BC%EC%84%9D%20%EC%8B%9C%EC%95%BC"
+        "name": "확인할 점",
+        "side": "주의",
+        "feature": "상층은 거리와 경사, 앞열 난간을 확인하세요",
+        "tip": "참고용 추천이에요. 블록·열별 실제 시야는 후기 사진으로 확인하세요",
+        "link": "https://search.naver.com/search.naver?query=%EC%82%AC%EC%A7%81%EC%95%BC%EA%B5%AC%EC%9E%A5%20%ED%99%95%EC%9D%B8%ED%95%A0%20%EC%A0%90%20%EC%8B%9C%EC%95%BC"
       }
     ],
     "foods": [
       {
-        "name": "치킨·맥주",
-        "where": "내야 콘코스 (예시)",
-        "note": "경기 전에 미리 사 두면 편해요"
+        "name": "치킨·분식",
+        "where": "구장 내부 (예시)",
+        "note": "매장은 시즌마다 달라질 수 있어요"
       },
       {
-        "name": "분식·간식",
-        "where": "외야 매점 (예시)",
-        "note": "메뉴와 위치는 공식 안내를 확인하세요"
-      },
-      {
-        "name": "구장 주변 식당",
-        "where": "구장 인근 (예시)",
-        "note": "경기 전 식사는 일찍 가는 게 좋아요"
+        "name": "사직 국민시장 족발·치킨·닭강정",
+        "where": "구장 밖",
+        "note": "떡볶이·어묵도 함께 파는 시장이에요"
       }
     ],
     "transit": [
       {
         "title": "지하철",
-        "body": "부산3호선 사직역 또는 종합운동장역을 이용해요."
+        "body": "3호선 종합운동장역 9번 출구에서 도보 약 11분"
+      },
+      {
+        "title": "버스",
+        "body": "사직실내수영장 정류장에서도 접근할 수 있어요."
       }
     ],
     "parking": [
-      "경기 날에는 주변이 매우 붐벼서 대중교통을 권장해요.",
-      "공식 안내에서 주차 요금과 만차 여부를 확인하세요."
+      "경기 날에는 주변이 매우 붐벼서 대중교통을 권장해요."
     ],
     "mapUrl": "https://map.kakao.com/?q=%EC%82%AC%EC%A7%81%EC%95%BC%EA%B5%AC%EC%9E%A5"
   },
@@ -483,62 +445,69 @@
     "address": "대전 중구 대종로 373",
     "capacity": "약 2만 2천 석 (자료마다 달라요)",
     "color": "#ff6600",
-    "intro": "2025년에 새로 문을 연 한화 이글스의 홈구장이에요.",
+    "intro": "2025년에 개장한 한화 이글스의 신구장이에요. 옛 이글스파크와 구분해서 찾아가세요.",
     "zones": [
       {
-        "name": "1루 내야석",
-        "side": "1루",
-        "feature": "내야에서 경기 전체가 가까이 보이는 구역.",
-        "tip": "예시: 좌석 위치별 시야는 후기로 확인하세요",
-        "link": "https://search.naver.com/search.naver?query=%EB%8C%80%EC%A0%84%ED%95%9C%ED%99%94%EC%83%9D%EB%AA%85%EB%B3%BC%ED%8C%8C%ED%81%AC%201%EB%A3%A8%20%EB%82%B4%EC%95%BC%EC%84%9D%20%EC%8B%9C%EC%95%BC"
+        "name": "경기 전체를 보기 좋은 곳",
+        "side": "중앙",
+        "feature": "중앙지정석·중앙탁자석 계열",
+        "tip": "참고용 추천이에요. 블록·열별 실제 시야는 후기 사진으로 확인하세요",
+        "link": "https://search.naver.com/search.naver?query=%EB%8C%80%EC%A0%84%ED%95%9C%ED%99%94%EC%83%9D%EB%AA%85%EB%B3%BC%ED%8C%8C%ED%81%AC%20%EA%B2%BD%EA%B8%B0%20%EC%A0%84%EC%B2%B4%EB%A5%BC%20%EB%B3%B4%EA%B8%B0%20%EC%A2%8B%EC%9D%80%20%EA%B3%B3%20%EC%8B%9C%EC%95%BC"
       },
       {
-        "name": "3루 내야석",
-        "side": "3루",
-        "feature": "반대편 내야에서 보는 구역. 원정 응원석이 있는 경우가 많아요.",
-        "tip": "예시: 응원 구역은 경기마다 달라질 수 있어요",
-        "link": "https://search.naver.com/search.naver?query=%EB%8C%80%EC%A0%84%ED%95%9C%ED%99%94%EC%83%9D%EB%AA%85%EB%B3%BC%ED%8C%8C%ED%81%AC%203%EB%A3%A8%20%EB%82%B4%EC%95%BC%EC%84%9D%20%EC%8B%9C%EC%95%BC"
+        "name": "선수 가까이·응원",
+        "side": "내야 하단",
+        "feature": "내야 하단, 응원단석",
+        "tip": "참고용 추천이에요. 블록·열별 실제 시야는 후기 사진으로 확인하세요",
+        "link": "https://search.naver.com/search.naver?query=%EB%8C%80%EC%A0%84%ED%95%9C%ED%99%94%EC%83%9D%EB%AA%85%EB%B3%BC%ED%8C%8C%ED%81%AC%20%EC%84%A0%EC%88%98%20%EA%B0%80%EA%B9%8C%EC%9D%B4%C2%B7%EC%9D%91%EC%9B%90%20%EC%8B%9C%EC%95%BC"
       },
       {
-        "name": "중앙 지정석",
-        "side": "포수 뒤",
-        "feature": "투구와 스트라이크 존이 잘 보이는 구역.",
-        "tip": "예시: 그물 위치에 따라 시야가 달라져요",
-        "link": "https://search.naver.com/search.naver?query=%EB%8C%80%EC%A0%84%ED%95%9C%ED%99%94%EC%83%9D%EB%AA%85%EB%B3%BC%ED%8C%8C%ED%81%AC%20%EC%A4%91%EC%95%99%20%EC%A7%80%EC%A0%95%EC%84%9D%20%EC%8B%9C%EC%95%BC"
-      },
-      {
-        "name": "외야석",
-        "side": "외야",
-        "feature": "가격 부담이 적고 여유롭게 즐기는 구역.",
-        "tip": "예시: 전광판 위치를 확인하세요",
-        "link": "https://search.naver.com/search.naver?query=%EB%8C%80%EC%A0%84%ED%95%9C%ED%99%94%EC%83%9D%EB%AA%85%EB%B3%BC%ED%8C%8C%ED%81%AC%20%EC%99%B8%EC%95%BC%EC%84%9D%20%EC%8B%9C%EC%95%BC"
+        "name": "확인할 점",
+        "side": "주의",
+        "feature": "외야는 높은 펜스와 구조물에 가릴 수 있어 사진으로 확인하세요 (특수석이 다양해요)",
+        "tip": "참고용 추천이에요. 블록·열별 실제 시야는 후기 사진으로 확인하세요",
+        "link": "https://search.naver.com/search.naver?query=%EB%8C%80%EC%A0%84%ED%95%9C%ED%99%94%EC%83%9D%EB%AA%85%EB%B3%BC%ED%8C%8C%ED%81%AC%20%ED%99%95%EC%9D%B8%ED%95%A0%20%EC%A0%90%20%EC%8B%9C%EC%95%BC"
       }
     ],
     "foods": [
       {
-        "name": "치킨·맥주",
-        "where": "내야 콘코스 (예시)",
-        "note": "경기 전에 미리 사 두면 편해요"
+        "name": "바로그집 떡볶이",
+        "where": "구장 내부",
+        "note": "최신 입점 여부는 공식 안내로 확인하세요"
       },
       {
-        "name": "분식·간식",
-        "where": "외야 매점 (예시)",
-        "note": "메뉴와 위치는 공식 안내를 확인하세요"
+        "name": "농심가락 면류",
+        "where": "구장 내부",
+        "note": "최신 입점 여부는 공식 안내로 확인하세요"
       },
       {
-        "name": "구장 주변 식당",
-        "where": "구장 인근 (예시)",
-        "note": "경기 전 식사는 일찍 가는 게 좋아요"
+        "name": "더이닝스 핫도그·버거",
+        "where": "구장 내부",
+        "note": "최신 입점 여부는 공식 안내로 확인하세요"
+      },
+      {
+        "name": "이글스브루어리",
+        "where": "구장 내부",
+        "note": "최신 입점 여부는 공식 안내로 확인하세요"
+      },
+      {
+        "name": "성심당 본점 빵",
+        "where": "구장 밖",
+        "note": "구장 바로 옆은 아니라 이동 시간이 필요해요"
       }
     ],
     "transit": [
       {
-        "title": "지하철·버스",
-        "body": "대전1호선 중구청역에서 내려 택시로 약 10분, 또는 513번 버스로 환승해요."
+        "title": "대중교통",
+        "body": "대전역에서 버스·택시로 이동하고, 구장 주변 정류장을 이용해요."
+      },
+      {
+        "title": "버스 노선",
+        "body": "급행4번·513번·604번 등 구장을 지나는 노선을 확인하세요."
       }
     ],
     "parking": [
-      "공식 안내에서 주차 요금과 만차 여부를 확인하세요."
+      "공식 안내에서 주차 가능 여부를 확인하세요."
     ],
     "mapUrl": "https://map.kakao.com/?q=%EB%8C%80%EC%A0%84%ED%95%9C%ED%99%94%EC%83%9D%EB%AA%85%EB%B3%BC%ED%8C%8C%ED%81%AC"
   },
@@ -549,58 +518,55 @@
     "address": "경남 창원시 마산회원구 삼호로 63",
     "capacity": "약 2만 2천 석",
     "color": "#315288",
-    "intro": "2019년에 개장한 NC 다이노스의 홈구장이에요.",
+    "intro": "2019년 개장한 NC 다이노스의 홈구장이에요.",
     "zones": [
       {
-        "name": "1루 내야석",
-        "side": "1루",
-        "feature": "내야에서 경기 전체가 가까이 보이는 구역.",
-        "tip": "예시: 좌석 위치별 시야는 후기로 확인하세요",
-        "link": "https://search.naver.com/search.naver?query=%EC%B0%BD%EC%9B%90NC%ED%8C%8C%ED%81%AC%201%EB%A3%A8%20%EB%82%B4%EC%95%BC%EC%84%9D%20%EC%8B%9C%EC%95%BC"
+        "name": "경기 전체를 보기 좋은 곳",
+        "side": "중앙",
+        "feature": "중앙 내야, 포수 뒤쪽",
+        "tip": "참고용 추천이에요. 블록·열별 실제 시야는 후기 사진으로 확인하세요",
+        "link": "https://search.naver.com/search.naver?query=%EC%B0%BD%EC%9B%90NC%ED%8C%8C%ED%81%AC%20%EA%B2%BD%EA%B8%B0%20%EC%A0%84%EC%B2%B4%EB%A5%BC%20%EB%B3%B4%EA%B8%B0%20%EC%A2%8B%EC%9D%80%20%EA%B3%B3%20%EC%8B%9C%EC%95%BC"
       },
       {
-        "name": "3루 내야석",
-        "side": "3루",
-        "feature": "반대편 내야에서 보는 구역. 원정 응원석이 있는 경우가 많아요.",
-        "tip": "예시: 응원 구역은 경기마다 달라질 수 있어요",
-        "link": "https://search.naver.com/search.naver?query=%EC%B0%BD%EC%9B%90NC%ED%8C%8C%ED%81%AC%203%EB%A3%A8%20%EB%82%B4%EC%95%BC%EC%84%9D%20%EC%8B%9C%EC%95%BC"
+        "name": "선수 가까이·응원",
+        "side": "내야 하단",
+        "feature": "내야 하단, 응원단 인근",
+        "tip": "참고용 추천이에요. 블록·열별 실제 시야는 후기 사진으로 확인하세요",
+        "link": "https://search.naver.com/search.naver?query=%EC%B0%BD%EC%9B%90NC%ED%8C%8C%ED%81%AC%20%EC%84%A0%EC%88%98%20%EA%B0%80%EA%B9%8C%EC%9D%B4%C2%B7%EC%9D%91%EC%9B%90%20%EC%8B%9C%EC%95%BC"
       },
       {
-        "name": "중앙 지정석",
-        "side": "포수 뒤",
-        "feature": "투구와 스트라이크 존이 잘 보이는 구역.",
-        "tip": "예시: 그물 위치에 따라 시야가 달라져요",
-        "link": "https://search.naver.com/search.naver?query=%EC%B0%BD%EC%9B%90NC%ED%8C%8C%ED%81%AC%20%EC%A4%91%EC%95%99%20%EC%A7%80%EC%A0%95%EC%84%9D%20%EC%8B%9C%EC%95%BC"
-      },
-      {
-        "name": "외야석",
-        "side": "외야",
-        "feature": "가격 부담이 적고 여유롭게 즐기는 구역.",
-        "tip": "예시: 전광판 위치를 확인하세요",
-        "link": "https://search.naver.com/search.naver?query=%EC%B0%BD%EC%9B%90NC%ED%8C%8C%ED%81%AC%20%EC%99%B8%EC%95%BC%EC%84%9D%20%EC%8B%9C%EC%95%BC"
+        "name": "확인할 점",
+        "side": "주의",
+        "feature": "낮은 열의 보호망과 테이블석 앞 난간을 확인하세요",
+        "tip": "참고용 추천이에요. 블록·열별 실제 시야는 후기 사진으로 확인하세요",
+        "link": "https://search.naver.com/search.naver?query=%EC%B0%BD%EC%9B%90NC%ED%8C%8C%ED%81%AC%20%ED%99%95%EC%9D%B8%ED%95%A0%20%EC%A0%90%20%EC%8B%9C%EC%95%BC"
       }
     ],
     "foods": [
       {
-        "name": "치킨·맥주",
-        "where": "내야 콘코스 (예시)",
-        "note": "경기 전에 미리 사 두면 편해요"
+        "name": "스타벅스",
+        "where": "구장 내부",
+        "note": "매장별 최신 입점 여부를 확인하세요"
       },
       {
-        "name": "분식·간식",
-        "where": "외야 매점 (예시)",
-        "note": "메뉴와 위치는 공식 안내를 확인하세요"
+        "name": "피자·버거·닭강정·분식류",
+        "where": "구장 내부",
+        "note": "매장별 최신 입점 여부를 확인하세요"
       },
       {
-        "name": "구장 주변 식당",
-        "where": "구장 인근 (예시)",
-        "note": "경기 전 식사는 일찍 가는 게 좋아요"
+        "name": "양덕동 주변 포장 음식",
+        "where": "구장 밖",
+        "note": "미리 포장해서 가는 방법이 있어요"
       }
     ],
     "transit": [
       {
         "title": "대중교통",
-        "body": "노선은 지도 앱으로 확인하세요. (예시: 공식 안내로 교통편을 확인해 주세요)"
+        "body": "마산역에서 버스·택시로 이동해요."
+      },
+      {
+        "title": "셔틀",
+        "body": "경기일 셔틀 운행 여부와 노선·예약은 날짜별로 확인하세요."
       }
     ],
     "parking": [
