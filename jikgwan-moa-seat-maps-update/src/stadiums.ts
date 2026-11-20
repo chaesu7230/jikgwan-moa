@@ -6,7 +6,7 @@ export type Zone = {
 };
 export type SeatGuide = {
   key: string; team: string; sourceName: string; sourceUrl: string;
-  mapUrl?: string | null; mapPreviewUrl?: string; ticketUrl?: string; season?: number | null; mapSeason?: number; note?: string;
+  mapUrl?: string | null; mapPreviewUrl?: string; mapCredit?: string; ticketUrl?: string; season?: number | null; mapSeason?: number; note?: string;
 };
 export type Food = { name: string; where: string; note: string };
 export type Stadium = {

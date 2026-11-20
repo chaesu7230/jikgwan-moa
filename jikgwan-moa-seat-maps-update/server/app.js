@@ -24,9 +24,21 @@ function getSeating(id, savedGuides, savedZones = []) {
 
   const zones = savedZones.filter((zone) => zone.stadium_id === id && zone.guide_key);
   const seatGuides = savedGuides.map((guide) => {
-    // Match the original URL so an independently updated DB map never uses an older bundled image.
-    const local = bundled?.seatGuides.find((entry) => entry.key === guide.key && entry.mapUrl === guide.mapUrl);
-    return local?.mapPreviewUrl ? { ...guide, mapPreviewUrl: local.mapPreviewUrl } : guide;
+    const local = bundled?.seatGuides.find((entry) => entry.key === guide.key);
+    // A guide saved before its map was added can display the bundled map.
+    if (!guide.mapUrl && local?.mapUrl) {
+      return {
+        ...guide,
+        mapUrl: local.mapUrl,
+        mapPreviewUrl: local.mapPreviewUrl,
+        mapSeason: local.mapSeason,
+        mapCredit: local.mapCredit,
+        note: local.note,
+      };
+    }
+    return local?.mapPreviewUrl && local.mapUrl === guide.mapUrl
+      ? { ...guide, mapPreviewUrl: local.mapPreviewUrl }
+      : guide;
   });
   return {
     seatGuides,

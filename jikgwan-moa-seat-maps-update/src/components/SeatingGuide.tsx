@@ -45,14 +45,15 @@ function SeatMap({ stadium, guide }: { stadium: string; guide: SeatGuide }) {
   const mapSeason = guide.mapSeason ?? guide.season;
   const seatSeason = guide.season && guide.season !== mapSeason ? guide.season : null;
   const handleImageError = () => setImageUrl(imageUrl === guide.mapUrl ? null : guide.mapUrl);
-  const imageAlt = stadium + " " + guide.team + " 공식 좌석 배치도";
+  const mapTitle = guide.mapCredit ? "좌석 배치도" : "공식 좌석 배치도";
+  const imageAlt = `${stadium} ${guide.team} ${mapTitle}`;
 
   return (
     <section className="rounded-xl bg-white p-4 ring-1 ring-stone-200">
-      <h2 className="font-bold">{stadium} 공식 좌석 배치도</h2>
+      <h2 className="font-bold">{stadium} {mapTitle}</h2>
       {imageUrl ? (
         <>
-          <button type="button" aria-label="공식 좌석 배치도 확대"
+          <button type="button" aria-label={`${mapTitle} 확대`}
             className="mt-3 block w-full overflow-hidden rounded-lg border border-stone-200 bg-stone-50 focus-visible:outline-2 focus-visible:outline-emerald-800"
             onClick={() => { setZoom(100); dialog.current?.showModal(); }}>
             <img src={imageUrl} alt={imageAlt} onError={handleImageError}
@@ -78,7 +79,7 @@ function SeatMap({ stadium, guide }: { stadium: string; guide: SeatGuide }) {
         </>
       ) : <p className="mt-3 text-sm leading-6 text-stone-700">공식 안내에서 배치도와 블록 번호를 확인할 수 있어요.</p>}
       <p className="mt-3 text-xs leading-5 text-stone-600">
-        출처 <a href={guide.sourceUrl} target="_blank" rel="noreferrer" className="font-semibold text-emerald-800 underline">{guide.sourceName} ↗</a>
+        {guide.mapCredit ? `${guide.mapCredit} · ` : "출처 "}<a href={guide.sourceUrl} target="_blank" rel="noreferrer" className="font-semibold text-emerald-800 underline">{guide.sourceName} ↗</a>
         {" · "}{mapSeason ? "배치도 " + mapSeason + " 시즌 기준" : "배치도 시즌 표기 미확인"}
         {seatSeason && " · 좌석 " + seatSeason + " 시즌 기준"}
         {guide.ticketUrl && (

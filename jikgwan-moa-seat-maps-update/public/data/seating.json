@@ -1431,9 +1431,10 @@
       {
         "key": "lotte",
         "team": "롯데 자이언츠",
+        "mapUrl": "/data/seat-maps/sajik.png",
+        "mapCredit": "사용자 제공 이미지",
         "sourceName": "롯데 자이언츠 공식 앱 · 사직구장 안내",
         "sourceUrl": "https://play.google.com/store/apps/details?id=com.giantsclub.gifan",
-        "note": "공식 앱의 사직구장 안내에서 2026 개편 배치도를 확인해 주세요. 아래 카드는 공개 자료에서 명칭을 확인할 수 있는 좌석을 먼저 보여줘요.",
         "ticketUrl": "https://ticket.giantsclub.com/"
       }
     ],
