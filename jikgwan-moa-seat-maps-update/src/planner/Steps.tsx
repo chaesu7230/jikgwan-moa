@@ -4,7 +4,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { SeatMap } from "../components/SeatingGuide";
 import { seatReviewUrl, type Food, type SeatGuide, type Stadium } from "../stadiums";
 import {
-  avoidance, budgetLabel, budgets, foodKey, priceLabel, sides, styles, won,
+  avoidance, budgetLabel, budgets, foodKey, priceLabel, rangeLabel, sides, styles, won,
   type Candidate, type Preferences, type Style, type rankSeats,
 } from "./recommend";
 import { transportLabel, type Draft } from "./storage";
@@ -129,12 +129,19 @@ export function PreferencesStep({ value, onChange }: { value: Preferences; onCha
 
 const location = (seat: Candidate) => [seat.zone.side, seat.zone.section].filter(Boolean).join(" · ") || "구역 안내 확인 필요";
 export function PriceText({ seat }: { seat: Candidate }) {
-  const price = seat.price;
-  return <><span className="font-semibold">{priceLabel(price)}</span>{price && (
-    price.source
-      ? <a className={`ml-2 text-xs ${link}`} href={price.source} target="_blank" rel="noreferrer">{price.season} {price.basis} ↗</a>
-      : <span className="ml-2 text-xs text-stone-600">{price.basis}</span>
-  )}</>;
+  const { price, tariff } = seat;
+  const groups = Object.entries(tariff?.groups ?? {});
+  return <>
+    {groups.map(([people, [min, max]]) => <span className="block font-semibold" key={people}>{people}인권 총 {rangeLabel(min, max)}</span>)}
+    {price && <span className="font-semibold">{price.groupTotal && "1인 환산 "}{priceLabel(price)}</span>}
+    {!price && tariff?.published && <span className="font-semibold">요금표 금액 · {rangeLabel(...tariff.published)}</span>}
+    {!price && groups.length === 0 && !tariff?.published && !tariff?.note && <span className="font-semibold">가격 확인 필요</span>}
+    {price && !price.source && <span className="ml-2 text-xs text-stone-600">{price.basis}</span>}
+    {tariff && <a className={`mt-1 block text-xs ${link}`} href={tariff.source} target="_blank" rel="noreferrer">{tariff.season} {tariff.basis} ↗</a>}
+    {(tariff?.note || tariff?.published) && <span className="mt-1 block text-xs text-stone-600">
+      {tariff.note || "예매 화면에서 인원과 결제 단위를 확인해 주세요."}
+    </span>}
+  </>;
 }
 
 function CompareTable({ seats }: { seats: Candidate[] }) {
@@ -221,11 +228,12 @@ export function SeatsStep({ stadium, guide, result, selected, comparison, onComp
   ticketPrices: Draft["ticketPrices"]; onTicketPrice: (key: string, price?: number) => void;
 }) {
   const compared = comparison.map((key) => result.allowed.find((seat) => seat.key === key)).filter((s): s is Candidate => Boolean(s));
-  const quoteSeats = result.candidates.filter((seat) => !seat.price?.source);
+  const quoteSeats = result.candidates.filter((seat) => !seat.tariff?.groups && !seat.price?.source);
   function seatCard(seat: Candidate, rank?: number) {
     const zone = seat.zone;
     const comparing = comparison.includes(seat.key);
     const chosen = selected === seat.key;
+    const available = result.allowed.includes(seat);
     return <article key={seat.key} className={`${panel} ${chosen ? "ring-2 ring-emerald-700" : ""}`}>
       {rank && <p className="mb-1 text-xs font-bold text-emerald-800">추천 {rank}위</p>}
       <h3 className="text-lg font-bold">{zone.name}</h3>
@@ -239,12 +247,13 @@ export function SeatsStep({ stadium, guide, result, selected, comparison, onComp
         {seat.reasons.slice(0, 2).join(" ")}
       </p>}
       {seat.limits.length > 0 && <p className="mt-2 text-sm leading-6 text-stone-700">{seat.limits.join(" ")}</p>}
+      {seat.partyMismatch && <p className="mt-2 text-sm text-stone-700">관람 인원과 일치하는 권종을 선택해 주세요.</p>}
       <a href={seatReviewUrl(stadium.name, zone)} target="_blank" rel="noreferrer" className={`mt-3 inline-block text-sm ${link}`}>실제 시야 후기 ↗</a>
       <div className="mt-3 flex flex-wrap gap-2">
         <button type="button" className={secondary} aria-pressed={comparing} aria-label={`${zone.name} 비교`}
-          disabled={!comparing && comparison.length >= 3} onClick={() => onCompare(seat)}>{comparing ? "비교에서 빼기" : "비교에 담기"}</button>
+          disabled={!available || (!comparing && comparison.length >= 3)} onClick={() => onCompare(seat)}>{comparing ? "비교에서 빼기" : "비교에 담기"}</button>
         <button type="button" className={primary} aria-pressed={chosen} aria-label={`${zone.name} 선택`}
-          onClick={() => onSelect(seat)}>{chosen ? "선택한 좌석" : "이 좌석 선택"}</button>
+          disabled={!available} onClick={() => onSelect(seat)}>{chosen ? "선택한 좌석" : "이 좌석 선택"}</button>
       </div>
     </article>;
   }
@@ -269,6 +278,14 @@ export function SeatsStep({ stadium, guide, result, selected, comparison, onComp
       <summary className="cursor-pointer font-semibold">가격 확인이 필요한 좌석 ({result.unpriced.length}개)</summary>
       <p className="mt-2 text-sm text-stone-600">예산과 비교하려면 해당 경기의 요금을 확인해 주세요.</p>
       <div className="mt-3 space-y-2">{result.unpriced.map((s) => seatCard(s))}</div>
+    </details>}
+    {result.references.length > 0 && <details className={panel}>
+      <summary className="cursor-pointer font-semibold">요금표 또는 결제 단위 확인 ({result.references.length}개)</summary>
+      <div className="mt-3 space-y-2">{result.references.map((s) => seatCard(s))}</div>
+    </details>}
+    {result.limited.length > 0 && <details className={panel}>
+      <summary className="cursor-pointer font-semibold">이용 조건이 있는 좌석 ({result.limited.length}개)</summary>
+      <div className="mt-3 space-y-2">{result.limited.map((s) => seatCard(s))}</div>
     </details>}
     {result.overBudget.length > 0 && <p className="text-xs leading-6 text-stone-600">비교에 사용한 요금이 예산을 넘는 좌석 {result.overBudget.length}개를 제외했어요.</p>}
     {compared.length > 0 && <CompareTable seats={compared} />}

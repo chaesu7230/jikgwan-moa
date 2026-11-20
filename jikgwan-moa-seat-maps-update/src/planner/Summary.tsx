@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { CircleCheck } from "lucide-react";
 import type { Food, SeatGuide, Stadium } from "../stadiums";
 import { budgetLabel, priceLabel, rangeLabel, styles, won, type Candidate } from "./recommend";
 import { transportLabel, type Draft } from "./storage";
@@ -6,14 +7,15 @@ import { foodPrice, panel, PriceText, primary, secondary, travelNotes } from "./
 
 export function PlanSummary({ draft, stadium, guide, seat, foods, saving, onSave, onEdit, onReset }: {
   draft: Draft; stadium: Stadium; guide?: SeatGuide; seat: Candidate; foods: Food[]; saving: string;
-  onSave: () => void; onEdit: () => void; onReset: () => void;
+  onSave: () => boolean; onEdit: () => void; onReset: () => void;
 }) {
+  const savedDialog = useRef<HTMLDialogElement>(null);
   const [shared, setShared] = useState("");
   const [copyStatus, setCopyStatus] = useState("");
   const knownFoods = foods.map(foodPrice).filter((price): price is number => price !== undefined);
   const foodTotal = knownFoods.reduce((sum, value) => sum + value, 0);
-  const seatMin = (seat.price?.min ?? 0) * draft.partySize;
-  const seatMax = (seat.price?.max ?? 0) * draft.partySize;
+  const seatMin = seat.price?.groupTotal?.[0] ?? (seat.price?.min ?? 0) * draft.partySize;
+  const seatMax = seat.price?.groupTotal?.[1] ?? (seat.price?.max ?? 0) * draft.partySize;
   const seatTotal = seat.price ? rangeLabel(seatMin, seatMax) : "가격 확인 필요";
   const budgetTotal = seat.price || knownFoods.length ? rangeLabel(seatMin + foodTotal, seatMax + foodTotal) : "확인된 금액 없음";
   const unknown = [...(seat.price ? [] : [seat.zone.name]), ...foods.filter((food) => foodPrice(food) === undefined).map((food) => food.name)];
@@ -30,7 +32,7 @@ export function PlanSummary({ draft, stadium, guide, seat, foods, saving, onSave
     const text = [
       "⚾ 나의 직관 계획",
       [stadium.name, guide?.team, draft.date, `${draft.partySize}명`].filter(Boolean).join(" · "),
-      `좌석 · ${seat.zone.name} ${location} (1인당 ${priceLabel(seat.price)})`,
+      `좌석 · ${seat.zone.name} ${location} (${seat.price?.groupTotal ? `${draft.partySize}인권 총 ${seatTotal}` : seat.price ? `1인당 ${priceLabel(seat.price)}` : "가격 확인 필요"})`,
       `먹거리 · ${foods.map(foodText).join(" / ") || "선택 없음"}`,
       `교통 · ${transport}`, ...notes,
       `확인된 금액 · ${budgetTotal}`,
@@ -59,7 +61,7 @@ export function PlanSummary({ draft, stadium, guide, seat, foods, saving, onSave
         <h3 className="font-bold text-emerald-900">선택 좌석</h3>
         <p className="mt-2 font-semibold">{seat.zone.name}</p>
         {location && <p className="mt-1 text-sm text-stone-700">{location}</p>}
-        <p className="mt-2 text-sm">1인당 <PriceText seat={seat} /></p>
+        <p className="mt-2 text-sm">{seat.price && !seat.price.groupTotal && "1인당 "}<PriceText seat={seat} /></p>
         {draft.preferences.style && why && <p className="mt-2 text-sm leading-6 text-stone-700">{styles[draft.preferences.style].label} · {why}</p>}
       </section>
       <section className={panel}>
@@ -85,11 +87,18 @@ export function PlanSummary({ draft, stadium, guide, seat, foods, saving, onSave
       <p className="mt-3 text-xs leading-5 text-stone-700">참고 금액이에요. 경기별 요금과 수수료, 교통비는 예매 및 방문 전에 확인해 주세요.</p>
     </section>
     <div className="flex flex-wrap gap-2">
-      <button type="button" className={primary} onClick={onSave}>계획 저장하기</button>
+      <button type="button" className={primary} onClick={() => { if (onSave()) savedDialog.current?.showModal(); }}>계획 저장하기</button>
       <button type="button" className={secondary} onClick={onEdit}>계획 수정하기</button>
       <button type="button" className={secondary} onClick={share}>계획 공유하기</button>
       <button type="button" className={secondary} onClick={onReset}>처음부터 다시 만들기</button>
     </div>
+    <dialog ref={savedDialog} aria-labelledby="plan-saved-title" aria-describedby="plan-saved-description"
+      className="fixed inset-0 m-auto w-[calc(100%_-_2rem)] max-w-sm rounded-2xl bg-white p-6 text-stone-900 shadow-xl backdrop:bg-stone-900/60">
+      <CircleCheck aria-hidden="true" className="mb-3 text-emerald-800" size={28} />
+      <h3 id="plan-saved-title" className="text-xl font-bold">계획 저장 완료</h3>
+      <p id="plan-saved-description" className="mt-2 text-sm leading-6 text-stone-700">이 브라우저에 저장했어요. 위의 저장한 계획에서 다시 열 수 있어요.</p>
+      <form method="dialog" className="mt-5 flex justify-end"><button className={primary} type="submit" autoFocus>확인</button></form>
+    </dialog>
     <p role="status" className="text-sm leading-6 text-stone-700">{[saving, copyStatus].filter(Boolean).join(" ")}</p>
     {shared && <textarea aria-label="공유할 직관 계획" value={shared} readOnly onFocus={(e) => e.currentTarget.select()}
       className="min-h-32 w-full rounded-xl border border-stone-300 bg-white p-3 text-sm" />}

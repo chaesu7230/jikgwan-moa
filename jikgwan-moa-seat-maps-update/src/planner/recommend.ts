@@ -1,5 +1,5 @@
 import type { Food, Stadium, Zone } from "../stadiums";
-import { seatPrice, type SeatPrice } from "./prices";
+import { priceForParty, seatTariff, type SeatPrice, type SeatTariff } from "./prices";
 
 export const styles = {
   cheer: { label: "열정적인 응원", description: "응원단과 함께 응원가를 부르고 싶어요." },
@@ -70,21 +70,24 @@ function sideMatches(zone: Zone, side: Side) {
 }
 
 export type Candidate = {
-  zone: Zone; key: string; price?: SeatPrice; evidence: Evidence; reasons: string[];
-  limits: string[]; score: number; matches: boolean;
+  zone: Zone; key: string; price?: SeatPrice; tariff?: SeatTariff; evidence: Evidence; reasons: string[];
+  limits: string[]; score: number; matches: boolean; partyMismatch: boolean;
 };
 
 export const zoneKey = (z: Zone) => JSON.stringify([z.guideKey, z.name]);
 export const foodKey = (food: Food) => JSON.stringify([food.name, food.where]);
 
-export function rankSeats(stadium: Stadium, guideKey: string, budget: Budget | "", preferences: Preferences, ticketPrices: Record<string, number> = {}) {
+export function rankSeats(stadium: Stadium, guideKey: string, budget: Budget | "", preferences: Preferences, ticketPrices: Record<string, number> = {}, partySize = 1) {
   const cap = budget === "" || budget === "any" ? null : Number(budget);
   const weight = weights[preferences.style || "view"];
   const candidates = stadium.zones.filter((zone) => zone.guideKey === guideKey && zone.name).map((zone): Candidate => {
     const key = zoneKey(zone);
     const evidence = seatEvidence(zone);
-    const entered = ticketPrices[key];
-    const price = entered === undefined ? seatPrice(guideKey, zone.name) : { min: entered, max: entered, basis: "직접 입력한 1인 요금" };
+    const tariff = seatTariff(guideKey, zone.name);
+    const regularPrice = priceForParty(tariff, partySize);
+    const partyMismatch = Boolean(tariff?.groups && !regularPrice);
+    const entered = tariff?.groups ? undefined : ticketPrices[key];
+    const price = entered === undefined ? regularPrice : { min: entered, max: entered, basis: "직접 입력한 1인 요금" };
     const side = sideMatches(zone, preferences.side);
     const dims = (Object.keys(evidence) as Style[]).sort((a, b) => weight[b] - weight[a]);
     const reasons = dims.map((key) => dimension[key] + " · " + evidence[key]);
@@ -107,16 +110,19 @@ export function rankSeats(stadium: Stadium, guideKey: string, budget: Budget | "
     const score = dims.reduce((sum, key) => sum + weight[key], 0) + (side ? 15 : 0)
       - (avoidObstruction ? 26 : 0) - (avoidNoise ? 28 : 0) - (avoidDistance ? 24 : 0) - costly;
     const matches = ((dims.length > 0 || side) && score > 0) || (entered !== undefined && score >= 0);
-    return { zone, key, evidence, price, reasons, limits, score, matches };
+    return { zone, key, evidence, price, tariff, reasons, limits, score, matches, partyMismatch };
   });
 
   candidates.sort((a, b) => b.score - a.score);
   const overBudget = candidates.filter((seat) => cap !== null && seat.price && seat.price.max > cap);
-  const allowed = candidates.filter((seat) => cap === null || !seat.price || seat.price.max <= cap);
-  const unpriced = cap === null ? [] : allowed.filter((seat) => !seat.price);
-  const ranked = allowed.filter((seat) => !unpriced.includes(seat));
+  const allowed = candidates.filter((seat) => !seat.partyMismatch && !overBudget.includes(seat));
+  const limited = candidates.filter((seat) => seat.partyMismatch || (seat.tariff?.limited && allowed.includes(seat)));
+  const references = allowed.filter((seat) => !seat.price && seat.tariff && !seat.tariff.limited);
+  const available = allowed.filter((seat) => !seat.tariff?.limited && !references.includes(seat));
+  const unpriced = cap === null ? [] : available.filter((seat) => !seat.price);
+  const ranked = available.filter((seat) => !unpriced.includes(seat));
   const top = ranked.filter((seat) => seat.matches).slice(0, 3);
-  return { top, more: ranked.filter((seat) => !top.includes(seat)), unpriced, allowed, overBudget, candidates };
+  return { top, more: ranked.filter((seat) => !top.includes(seat)), unpriced, allowed, overBudget, limited, references, candidates };
 }
 
 export const won = (value: number) => value.toLocaleString("ko-KR") + "원";

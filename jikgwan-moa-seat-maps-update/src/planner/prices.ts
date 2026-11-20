@@ -1,8 +1,17 @@
-type Rates = { source: string; basis: string; seats: Record<string, [number, number]> };
-export type SeatPrice = { min: number; max: number; basis: string; season?: number; source?: string };
+type Amounts = [number, number];
+type Rates = { source: string; basis: string; seats: Record<string, Amounts> };
+type Supplement = {
+  individual?: Amounts;
+  groups?: Record<number, Amounts>;
+  published?: Amounts;
+  note?: string;
+  limited?: boolean;
+  source?: string;
+};
+export type SeatTariff = Supplement & { source: string; basis: string; season: number };
+export type SeatPrice = { min: number; max: number; basis: string; season?: number; source?: string; groupTotal?: Amounts };
 
-// Exact names from the seat guide. Ranges cover the listed regular-season adult
-// categories. Group products and prices with ambiguous units are left out.
+// Exact seat guide names, with normal adult rates for each published game tier.
 const rates: Record<string, Rates> = {
   lg: {
     source: "https://www.lgtwins.com/ticket/general",
@@ -29,6 +38,7 @@ const rates: Record<string, Rates> = {
       "요기요 R.d-club석": [60000, 115000], "LEXUS 1층 테이블석": [55000, 100000],
       "NAVER 2층 테이블석": [45000, 83000], "다크버건디석": [20000, 32000], "버건디석": [18000, 29000],
       "3층 지정석": [14000, 24000], "4층 지정석": [9000, 15000], "외야 지정석": [9000, 15000],
+      "내야커플석": [33000, 60000], "외야커플석": [20000, 40000],
     },
   },
   kt: {
@@ -93,9 +103,87 @@ const rates: Record<string, Rates> = {
   },
 };
 
-export function seatPrice(guideKey: string, name: string): SeatPrice | undefined {
+function perPersonGroups(people: number[], min: number, max: number) {
+  return Object.fromEntries(people.map((count): [number, Amounts] => [count, [count * min, count * max]]));
+}
+
+// Package totals, eligibility conditions, and published figures without a verified billing unit.
+const supplements: Record<string, Record<string, Supplement>> = {
+  lg: {
+    "휠체어석": { limited: true, note: "휠체어 이용자와 동반 1인은 해당 구역 일반 요금의 50%예요. 구역별 가격을 확인해 주세요." },
+  },
+  doosan: {
+    "휠체어 장애인석(블루)": { limited: true, note: "복지증으로 예매 자격을 확인해요. 블루 구역의 해당 경기 요금은 예매처에서 확인해 주세요." },
+    "휠체어 장애인석(레드)": { limited: true, note: "복지증으로 예매 자격을 확인해요. 레드 구역의 해당 경기 요금은 예매처에서 확인해 주세요." },
+  },
+  kiwoom: {
+    "휠체어석": { groups: { 2: [10000, 16500] }, limited: true, note: "요금표의 휠체어 이용자 본인과 동반 1인 기준이에요." },
+    "외야 패밀리석": { groups: { 4: [88000, 140000], 5: [112000, 180000] } },
+    "외야 유아동반석": { groups: { 2: [44000, 70000] }, limited: true, note: "유아 동반 관람객용 권종이에요. 예매 조건을 확인해 주세요." },
+    "스카이박스": { groups: { 9: [1080000, 1080000], 20: [2400000, 2400000] }, note: "일일 구매는 9인실·20인실을 안내해요. 경기별 판매 여부는 구단에 확인해 주세요." },
+    "외야 비지정석 (상단)": { published: [7000, 10000], note: "요금표 상세에는 외야 지정석(상단)으로 표시돼요. 경기별 개방 및 예매 명칭을 확인해 주세요." },
+  },
+  ssg: {
+    "미니스카이박스": { published: [67000, 86000] },
+    "스카이박스": { published: [83000, 91000] },
+    "요기요 내야패밀리존": { published: [40000, 53000] },
+    "초가정자": { published: [23000, 31000] },
+    "로케트배터리 외야파티덱": { published: [25000, 31000] },
+    "홈런커플존": { published: [32000, 41000] },
+    "도드람한돈 바비큐존": { published: [37000, 48000] },
+    "이마트 바비큐존": { published: [37000, 48000] },
+    "외야패밀리존": { published: [27000, 37000] },
+    "최정 400홈런 기념존": { individual: [400, 400], limited: true, note: "구장 안내에 별도로 올라온 기념 좌석이에요. 경기별 판매 여부를 확인해 주세요." },
+    "휠체어 장애인석": { individual: [5000, 5000], limited: true, note: "휠체어 이용 대상과 동반인 예매 조건을 확인해 주세요." },
+  },
+  kt: {
+    "휠체어석(장애인)": { individual: [10000, 12000], limited: true, note: "휠체어석 이용 조건을 확인해 주세요." },
+    "위즈 캠핑존": { published: [200000, 240000] },
+  },
+  hanwha: {
+    "내야박스석": { groups: perPersonGroups([6], 34000, 49000) },
+    "잔디석": { groups: perPersonGroups([3, 4], 23000, 34000) },
+    "외야커플석": { groups: perPersonGroups([2, 6], 34000, 49000) },
+    "중앙휠체어석": { individual: [22500, 29000], limited: true, note: "휠체어석 예매 조건과 증빙을 확인해 주세요." },
+    "내야휠체어석": { individual: [9000, 14500], limited: true, note: "휠체어석 예매 조건과 증빙을 확인해 주세요." },
+    "외야휠체어석": { individual: [6000, 9000], limited: true, note: "휠체어석 예매 조건과 증빙을 확인해 주세요." },
+  },
+  samsung: {
+    "SKY 요기보 패밀리존": { groups: { 4: [140000, 200000] } },
+    "파티플로어 라이브석": { published: [65000, 75000] },
+    "한국해비타트 외야패밀리석": { published: [18000, 23000] },
+    "외야테이블석": { groups: { 4: [72000, 92000], 8: [144000, 184000] } },
+    "외야커플테이블석": { groups: { 2: [30000, 40000] } },
+    "iM뱅크 캠핑존": { groups: { 6: [180000, 270000] } },
+    "휠체어 장애인석": { individual: [5000, 5000], limited: true, note: "휠체어석 이용 조건을 확인해 주세요." },
+  },
+  kia: {
+    "중앙 테이블석": { groups: perPersonGroups([2, 3], 45000, 55000) },
+    "스카이박스": { groups: perPersonGroups([10, 14, 18], 75000, 85000) },
+    "메디힐 테이블석": { groups: perPersonGroups([2, 3], 30000, 35000) },
+    "파티석": { groups: perPersonGroups([4], 25000, 30000) },
+    "타이거즈 가족석": { groups: perPersonGroups([4, 6], 22000, 27000) },
+    "외야 가족석": { groups: perPersonGroups([6], 20000, 25000) },
+    "휠체어석": { individual: [4000, 5000], limited: true, note: "휠체어 이용자와 동반 1인 동일 요금이에요." },
+    "K9 중증 장애인석": { individual: [4000, 5000], limited: true, note: "현장 판매 권종이며 동반 1인도 동일 요금이에요." },
+  },
+  lotte: {
+    "휠체어석": { limited: true, source: "https://www.giantsclub.com/html/?pcode=341", note: "휠체어를 이용하는 중증 장애인과 동반 1인까지 50% 할인돼요. 경기별 적용 요금은 예매처에서 확인해 주세요." },
+  },
+};
+
+export function seatTariff(guideKey: string, name: string): SeatTariff | undefined {
   const table = rates[guideKey];
-  const range = table?.seats[name];
-  if (!range) return;
-  return { min: range[0], max: range[1], season: 2026, basis: table.basis, source: table.source };
+  const extra = supplements[guideKey]?.[name];
+  const individual = table?.seats[name];
+  if (!table || (!individual && !extra)) return;
+  return { individual, ...extra, source: extra?.source ?? table.source, basis: table.basis, season: 2026 };
+}
+
+export function priceForParty(tariff: SeatTariff | undefined, people: number): SeatPrice | undefined {
+  if (!tariff) return;
+  const { groups, individual, source, basis, season } = tariff;
+  const groupTotal = Object.hasOwn(groups ?? {}, people) ? groups?.[people] : undefined;
+  if (groupTotal) return { min: groupTotal[0] / people, max: groupTotal[1] / people, source, basis, season, groupTotal };
+  if (individual) return { min: individual[0], max: individual[1], source, basis, season };
 }

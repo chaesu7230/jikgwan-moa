@@ -52,7 +52,7 @@ function PlannerForm({ stadiums, initialStadium }: { stadiums: Stadium[]; initia
 
   const stadium = stadiums.find((s) => s.id === draft.stadiumId);
   const guide = stadium?.seatGuides?.find((g) => g.key === draft.guideKey) ?? stadium?.seatGuides?.[0];
-  const results = stadium ? rankSeats(stadium, guide?.key ?? "", draft.budget, draft.preferences, draft.ticketPrices) : null;
+  const results = stadium ? rankSeats(stadium, guide?.key ?? "", draft.budget, draft.preferences, draft.ticketPrices, draft.partySize) : null;
   const seat = results?.allowed.find((entry) => entry.key === draft.seatKey);
   const foods = Array.from(new Map(stadium?.foods.map((f) => [foodKey(f), f])).values())
     .filter((food) => draft.foodKeys.includes(foodKey(food)));
@@ -103,7 +103,7 @@ function PlannerForm({ stadiums, initialStadium }: { stadiums: Stadium[]; initia
   const openPlan = (plan: SavedPlan) => {
     const target = stadiums.find((s) => s.id === plan.draft.stadiumId);
     const key = target?.seatGuides?.find((g) => g.key === plan.draft.guideKey)?.key ?? target?.seatGuides?.[0]?.key ?? "";
-    const validSeat = target && rankSeats(target, key, plan.draft.budget, plan.draft.preferences, plan.draft.ticketPrices)
+    const validSeat = target && rankSeats(target, key, plan.draft.budget, plan.draft.preferences, plan.draft.ticketPrices, plan.draft.partySize)
       .allowed.some((entry) => entry.key === plan.draft.seatKey);
     setDraft({ ...plan.draft, stadiumId: target?.id ?? "", guideKey: key, seatKey: validSeat ? plan.draft.seatKey : "" });
     setEditingId(plan.id);
@@ -113,14 +113,16 @@ function PlannerForm({ stadiums, initialStadium }: { stadiums: Stadium[]; initia
   };
 
   const store = () => {
-    if (!stadium || !seat || !draft.transport) return;
+    if (!stadium || !seat || !draft.transport) return false;
     try {
       const plan = savePlan({ ...draft, guideKey: guide?.key ?? "", foodKeys: foods.map(foodKey) }, saved.find((item) => item.id === editingId));
       setEditingId(plan.id);
       setSaved(readPlans());
-      setStatus("이 브라우저에 저장했어요. 저장한 계획에서 열어 수정할 수 있어요.");
+      setStatus("");
+      return true;
     } catch {
       setStatus("브라우저 저장 공간을 사용할 수 없어요. 공유하기에서 계획을 텍스트로 복사할 수 있어요.");
+      return false;
     }
   };
 
