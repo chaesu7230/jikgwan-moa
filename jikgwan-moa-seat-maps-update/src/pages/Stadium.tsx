@@ -74,6 +74,7 @@ export default function Stadium() {
               ))}
             </ul>
             <p className="mt-3 text-xs text-stone-500">{done.length}/{tasks.length} 완료 · 이 기기에 저장돼요</p>
+            <Link to={`/planner?stadium=${s.id}`} className="mt-4 block rounded-lg bg-emerald-800 px-3 py-2.5 text-center text-sm font-semibold text-white hover:bg-emerald-900">이 구장으로 플래너 시작 →</Link>
           </aside>
         </div>
         <p className="mt-8 text-xs text-stone-500">“예시”로 표시된 내용은 임시 정보예요. 방문 전 공식 안내를 확인해 주세요.</p>

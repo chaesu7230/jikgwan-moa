@@ -1,10 +1,6 @@
 import { useRef, useState } from "react";
+import { seatReviewUrl } from "../stadiums";
 import type { SeatGuide, Stadium, Zone } from "../stadiums";
-
-const reviewUrl = (stadium: string, zone: Zone) => {
-  const query = [stadium, zone.name, zone.section, "시야 후기"].filter(Boolean).join(" ");
-  return "https://search.naver.com/search.naver?query=" + encodeURIComponent(query);
-};
 
 export default function SeatingGuide({ stadium }: { stadium: Stadium }) {
   const [guideKey, setGuideKey] = useState(stadium.seatGuides?.[0]?.key);
@@ -38,7 +34,7 @@ function choiceStyle(selected: boolean) {
     (selected ? "border-emerald-800 bg-emerald-800 text-white" : "border-stone-300 bg-white text-stone-800 hover:border-emerald-800");
 }
 
-function SeatMap({ stadium, guide }: { stadium: string; guide: SeatGuide }) {
+export function SeatMap({ stadium, guide }: { stadium: string; guide: SeatGuide }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [zoom, setZoom] = useState(100);
   const [imageUrl, setImageUrl] = useState(guide.mapPreviewUrl ?? guide.mapUrl);
@@ -124,7 +120,7 @@ function SeatOptions({ stadium, zones }: { stadium: string; zones: Zone[] }) {
         </dl>
         <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm font-semibold text-emerald-800">
           {zone.link && <a href={zone.link} target="_blank" rel="noreferrer" className="underline">공식 좌석 사진·시야 안내 ↗</a>}
-          <a href={reviewUrl(stadium, zone)} target="_blank" rel="noreferrer" className="underline">실제 시야 후기 검색 ↗</a>
+          <a href={seatReviewUrl(stadium, zone)} target="_blank" rel="noreferrer" className="underline">실제 시야 후기 검색 ↗</a>
         </div>
       </article>
     </>

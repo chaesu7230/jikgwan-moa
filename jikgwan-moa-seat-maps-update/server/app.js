@@ -55,7 +55,10 @@ const toStadium = (s, zones, foods, transit) => ({
   id: s.id, name: s.name, team: s.team, address: s.address, capacity: s.capacity, color: s.color,
   intro: s.intro, mapUrl: s.map_url,
   ...getSeating(s.id, s.seat_guides, zones),
-  foods: foods.filter((f) => f.stadium_id === s.id).map((f) => ({ name: f.name, where: f.location, note: f.note })),
+  foods: foods.filter((f) => f.stadium_id === s.id).map((f) => ({
+    name: f.name, where: f.location, note: f.note,
+    menu: f.menu, price: f.price, photoUrl: f.image_url,
+  })),
   transit: transit.filter((t) => t.stadium_id === s.id && t.kind === "transit").map(({ title, body }) => ({ title, body })),
   parking: transit.filter((t) => t.stadium_id === s.id && t.kind === "parking").map((t) => t.body),
 });
