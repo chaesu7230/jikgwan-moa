@@ -6,6 +6,7 @@ import Login from "./pages/Login";
 import AuthCallback from "./pages/AuthCallback";
 import About from "./pages/About";
 import Stadium from "./pages/Stadium";
+import Planner from "./pages/Planner";
 
 // Every page of the app is listed here, and only here. main.tsx builds the router from this
 // array and exposes it as window.__baze.routes so the BAZE preview can list the pages.
@@ -22,6 +23,7 @@ export const routes: RouteObject[] = [
       { path: "/auth/callback", element: <AuthCallback /> },
       { path: "/about", element: <About /> },
       { path: "/stadium/:id", element: <Stadium /> },
+      { path: "/planner", element: <Planner /> },
       { path: "*", element: <Home /> },
     ],
   },

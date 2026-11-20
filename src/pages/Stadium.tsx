@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
-import { FoodCard, ZoneCard } from "../components/Cards";
+import { FoodCard } from "../components/Cards";
+import SeatingGuide from "../components/SeatingGuide";
 import BookmarkButton from "../components/BookmarkButton";
 import { useStadiums } from "../stadiums";
 
-const tabs = ["시야", "먹거리", "교통·주차"] as const;
+const tabs = ["좌석 정보", "먹거리", "교통·주차"] as const;
 type Tab = (typeof tabs)[number];
 const tasks = ["좌석 구역 정하기", "먹거리 계획하기", "교통편·출발 시간 확인하기"];
 
@@ -12,7 +13,7 @@ export default function Stadium() {
   const { id } = useParams();
   const { data, error } = useStadiums();
   const s = data?.find((x) => x.id === id);
-  const [tab, setTab] = useState<Tab>("시야");
+  const [tab, setTab] = useState<Tab>("좌석 정보");
   const key = `plan-${id}`;
   const [done, setDone] = useState<string[]>([]);
   useEffect(() => { try { setDone(JSON.parse(localStorage.getItem(key) || "[]")); } catch { setDone([]); } }, [key]);
@@ -47,9 +48,9 @@ export default function Stadium() {
               className={`px-4 py-3 text-sm font-semibold ${tab === t ? "border-b-4 border-emerald-800 text-emerald-900" : "text-stone-500"}`}>{t}</button>
           ))}
         </div>
-        <div role="tabpanel" className="mt-5 grid gap-6 lg:grid-cols-[1fr_16rem]">
+        <div role="tabpanel" className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1fr)_16rem]">
           <div className="space-y-3">
-            {tab === "시야" && s.zones.map((z) => <ZoneCard key={z.name} zone={z} />)}
+            {tab === "좌석 정보" && <SeatingGuide key={s.id} stadium={s} />}
             {tab === "먹거리" && s.foods.map((f) => <FoodCard key={f.name} food={f} />)}
             {tab === "교통·주차" && (<>
               {s.transit.map((t) => (
@@ -73,6 +74,7 @@ export default function Stadium() {
               ))}
             </ul>
             <p className="mt-3 text-xs text-stone-500">{done.length}/{tasks.length} 완료 · 이 기기에 저장돼요</p>
+            <Link to={`/planner?stadium=${s.id}`} className="mt-4 block rounded-lg bg-emerald-800 px-3 py-2.5 text-center text-sm font-semibold text-white hover:bg-emerald-900">이 구장으로 플래너 시작 →</Link>
           </aside>
         </div>
         <p className="mt-8 text-xs text-stone-500">“예시”로 표시된 내용은 임시 정보예요. 방문 전 공식 안내를 확인해 주세요.</p>
