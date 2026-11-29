@@ -1,12 +1,195 @@
-## 이 앱
-직관모아: 야구 직관 정보 통합 가이드(수업 기획안 기반 MVP). 로그인·후기·사진 업로드 없음, 정적 데이터.
-- 홈(/): 경기장 2곳(잠실, 고척) 선택. 데이터는 src/stadiums.ts.
-- /stadium/:id: 시야·먹거리·교통주차 탭 + 직관 계획 체크리스트(브라우저 localStorage).
-- "예시" 표기 데이터는 실제 사진·메뉴로 교체 필요. 향후: 지도 API, 북마크, 후기.
-- 구조: 경기장 데이터는 public/data/stadiums.json 을 fetch(useStadiums), 카드는 src/components/Cards.tsx(props). /about 은 교수님 안내(문제→해결→기능→흐름→계획) 순서의 기획 소개 페이지.
-- 백엔드: Express(server/index.js, 8787)가 /api/stadiums, /api/stadiums/:id 제공(Model/Controller 구분). 데이터는 Supabase(stadiums, zones, foods, transit; 스키마·시드 supabase/schema.sql). 테이블이 없으면 public/data/stadiums.json 으로 대체. 키는 SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY(서버 전용).
-- 주의: Express 라 BAZE 호스팅 배포는 불가. 배포는 사용자가 Vercel 에서(서버리스 변환 필요).
-- Vercel 배포용: server/app.js(Express 앱), api/index.js(Vercel 함수 진입), vercel.json(rewrites), .env.example. 로컬은 server/index.js 가 listen.
-- 북마크/로그인: 이메일+비밀번호. 서버가 Supabase Auth 로 가입·로그인 후 토큰(JWT)을 주고, 화면은 Bearer 로 보낸다(서버가 토큰 검증). 테이블 bookmarks(supabase/bookmarks.sql). 화면: /login, 홈의 '내 북마크', 카드·상세의 북마크 버튼. 경기장 순서(고척이 먼저)는 사용자가 그대로 두기로 함.
-- 소셜 로그인: 구글·네이버(서버가 OAuth 처리, /api/auth/:provider/start·callback, 화면 /auth/callback). 키는 GOOGLE_CLIENT_ID/SECRET, NAVER_CLIENT_ID/SECRET(Vercel 환경 변수에도 필요). 네이버는 이메일을 합치지 않고 별도 계정. 키가 없으면 '준비 중' 안내.
-- 구장 9곳(KBO 전체). 추가 7곳은 supabase/stadiums-7.sql 을 SQL Editor 에서 실행해야 반영. 구장별 좌석·먹거리·교통은 사용자가 준 표 기준(후기 기반 표시 포함). 정보 갱신은 supabase/stadiums-7-update.sql 실행.
+# 직관모아 프로젝트 개발 지침 (AGENTS.md)
+
+## 1. 프로젝트 개요
+
+직관모아는 야구 관람객이 경기장별 좌석 시야, 먹거리, 교통 및 주차 정보를 한곳에서 확인하고 맞춤형 직관 계획을 수립할 수 있도록 지원하는 웹서비스이다.
+
+핵심 목표는 정보 탐색 시간 단축, 좌석 선택 편의성 향상, 체계적인 직관 준비 지원이다.
+
+운영 사이트: https://jikgwan-moa.vercel.app
+
+## 2. 기술 스택
+
+- Frontend: React, TypeScript, Vite, Tailwind CSS
+- Backend: Node.js, Express, REST API
+- Database: Supabase, PostgreSQL
+- Authentication: Supabase Auth, JWT, Google OAuth, Naver OAuth
+- Deployment: GitHub, Vercel
+- Package Manager: npm
+
+## 3. 프로젝트 구조
+
+실제 애플리케이션의 루트 디렉터리는 `jikgwan-moa-seat-maps-update/`이다.
+
+아래 경로는 해당 디렉터리를 기준으로 한다.
+
+- `src/pages/`: 서비스 페이지
+- `src/components/`: 재사용 가능한 UI 컴포넌트
+- `src/planner/`: 직관 플래너, 좌석 추천 및 저장 로직
+- `src/auth.tsx`: 사용자 인증 및 북마크 상태 관리
+- `src/stadiums.ts`: 경기장 데이터 타입 및 조회
+- `src/routes.tsx`: 페이지 라우팅
+- `server/app.js`: Express 애플리케이션 및 REST API
+- `server/index.js`: 로컬 서버 실행
+- `api/index.js`: Vercel 서버리스 함수 진입점
+- `public/data/`: 경기장 및 좌석 예비 데이터
+- `public/data/seat-maps/`: 경기장 좌석 배치도
+- `supabase/`: 데이터베이스 스키마 및 데이터 관리 SQL
+- `test/`: 테스트 코드
+- `scripts/`: 개발 및 데이터 관리 스크립트
+
+세부 UI 지침은 `DESIGN.md`, 좌석 데이터 관련 사항은 `SEATING.md`를 참고한다.
+
+## 4. 현재 구현된 기능
+
+- KBO 경기장 9곳의 상세 정보 제공
+- 경기장별 좌석 배치도 및 시야 정보 제공
+- 먹거리, 교통 및 주차 정보 제공
+- 이메일 회원가입 및 로그인
+- 구글 및 네이버 소셜 로그인
+- 사용자별 경기장 북마크 등록 및 해제
+- 가중치 및 규칙 기반 맞춤형 좌석 추천
+- 6단계 직관 플래너
+- 직관 계획 및 준비 체크리스트 저장
+
+북마크는 Supabase에 저장한다.
+
+직관 계획과 체크리스트는 현재 브라우저의 localStorage에 저장한다. 계정별 직관 계획 DB 연동은 향후 개선 사항이다.
+
+## 5. 주요 페이지
+
+- `/`: 경기장 목록 및 메인 화면
+- `/stadium/:id`: 경기장 상세 정보
+- `/login`: 회원가입 및 로그인
+- `/auth/callback`: 소셜 로그인 처리
+- `/planner`: 맞춤형 직관 플래너
+- `/about`: 서비스 및 프로젝트 소개
+- `/admin`: 기존 관리자 템플릿 화면으로, 서비스에 맞게 개선 필요
+
+## 6. REST API
+
+- GET `/api/health`: 서버 상태 확인
+- GET `/api/stadiums`: 경기장 목록 조회
+- GET `/api/stadiums/:id`: 경기장 상세 조회
+- POST `/api/auth/signup`: 회원가입
+- POST `/api/auth/login`: 로그인
+- GET `/api/auth/:provider/start`: 소셜 로그인 시작
+- GET `/api/auth/:provider/callback`: 소셜 로그인 콜백
+- GET `/api/bookmarks`: 사용자 북마크 조회
+- PUT `/api/bookmarks/:id`: 북마크 등록
+- DELETE `/api/bookmarks/:id`: 북마크 삭제
+
+API 변경 시 기존 응답 형식과 프론트엔드의 호환성을 확인한다.
+
+## 7. 데이터베이스 및 데이터 관리
+
+현재 주요 테이블은 다음과 같다.
+
+- `stadiums`: 경기장 기본 정보
+- `zones`: 좌석 구역 정보
+- `foods`: 경기장 먹거리 정보
+- `transit`: 교통 및 주차 정보
+- `bookmarks`: 사용자별 북마크 정보
+
+경기장 데이터는 Supabase 조회를 우선하며, 조회 실패 또는 데이터가 없는 경우 예비 JSON 데이터를 사용한다.
+
+- DB 구조 변경 시 관련 SQL 파일과 데이터 타입을 함께 수정한다.
+- 경기장 ID와 테이블 간 참조 관계를 유지한다.
+- 운영 데이터의 삭제 및 초기화는 사용자 승인 없이 수행하지 않는다.
+- 실제로 확인하지 않은 가격, 좌석 시야, 운영 정보를 임의로 생성하지 않는다.
+- 데이터 출처와 예시 여부를 명확하게 표시한다.
+
+## 8. 인증 및 보안 규칙
+
+- 사용자 인증은 Supabase Auth를 사용한다.
+- 보호된 API는 JWT를 검증한 후 실행한다.
+- 사용자별 데이터 접근 시 인증된 사용자 ID를 기준으로 조회한다.
+- 클라이언트가 전달한 사용자 ID를 그대로 신뢰하지 않는다.
+- 북마크 테이블의 RLS 설정을 유지하고 사용자 간 데이터 접근을 차단한다.
+- `SUPABASE_SERVICE_ROLE_KEY`는 서버에서만 사용한다.
+- OAuth Client Secret, 비밀번호, 토큰 등 민감 정보를 프론트엔드 코드나 GitHub에 노출하지 않는다.
+- 실제 환경 변수 파일은 커밋하지 않는다.
+- 소셜 로그인 변경 시 운영 도메인과 OAuth 콜백 주소의 일치 여부를 확인한다.
+- 사용자 입력값을 서버에서 검증한다.
+
+현재 토큰 저장 및 전달 방식, 이메일 인증 절차는 별도의 보안 개선 대상으로 관리한다.
+
+## 9. 코드 작성 규칙
+
+- 기존 React 및 TypeScript 구조를 유지한다.
+- 재사용 가능한 UI는 컴포넌트로 분리한다.
+- 화면 표시, 비즈니스 로직, 데이터 접근의 책임을 구분한다.
+- 향후 서버 코드는 MVC 또는 MVCS 구조를 고려하여 개선한다.
+- 기존 API와 데이터 타입을 우선 활용한다.
+- 불필요한 라이브러리와 중복 코드를 추가하지 않는다.
+- 기존 디자인 시스템과 모바일 반응형 UI를 유지한다.
+- 로딩, 오류, 빈 데이터 상태를 고려한다.
+- 요청받은 범위 외의 기능을 임의로 수정하지 않는다.
+
+## 10. 직관 플래너 개발 규칙
+
+직관 플래너는 다음 6단계로 구성한다.
+
+1. 구장 및 방문 조건 선택
+2. 관람 취향 선택
+3. 맞춤 좌석 추천 및 비교
+4. 먹거리 선택
+5. 교통 및 주차 확인
+6. 나의 직관 계획
+
+좌석 추천은 관람 스타일, 예산, 좌석 방향 및 회피 조건을 반영한다.
+
+- 추천 점수 계산은 `src/planner/recommend.ts`에서 관리한다.
+- 계획 저장 로직은 `src/planner/storage.ts`에서 관리한다.
+- 확인되지 않은 좌석 가격은 확정 가격으로 표시하지 않는다.
+- 현재 추천 방식은 규칙 및 가중치 기반이며 머신러닝 모델로 표현하지 않는다.
+- DB 연동 개선 시 기존 계획의 호환성과 사용자별 접근 권한을 고려한다.
+
+## 11. 빌드 및 테스트
+
+애플리케이션 루트에서 다음 명령을 사용한다.
+
+- `npm ci`: 의존성 설치
+- `npm run dev`: 개발 환경 실행
+- `npm run build`: TypeScript 검사 및 빌드
+- `npm run db:init`: 데이터베이스 초기화용 명령. 운영 환경에서는 사용자 승인 없이 실행하지 않는다.
+
+현재 `npm run check`와 `test/checks.mjs`는 기존 템플릿 기반이므로 프로젝트 전용 테스트로 개선해야 한다.
+
+변경 후 다음 사항을 검증한다.
+
+- 경기장 목록 및 상세 정보 조회
+- 좌석 배치도와 시야 정보 표시
+- 이메일 및 소셜 로그인
+- 로그인 사용자별 북마크 접근
+- 좌석 추천과 직관 플래너 저장
+- 모바일 및 데스크톱 화면
+- API 오류 및 비정상 입력 처리
+
+실행하지 않은 테스트를 성공했다고 보고하지 않는다.
+
+## 12. GitHub 및 Vercel 배포 규칙
+
+- `main`은 운영 브랜치로 관리한다.
+- 주요 기능 변경은 별도의 작업 브랜치에서 진행한다.
+- 커밋 메시지는 feat, fix, docs, refactor, test, chore 등의 유형을 사용한다.
+- Preview 배포에서 빌드 및 주요 기능을 검증한 후 Pull Request를 병합한다.
+- Vercel Root Directory는 `jikgwan-moa-seat-maps-update`를 유지한다.
+- 배포 루트와 인증 설정은 사용자 승인 없이 변경하지 않는다.
+- Production 배포 후 주요 기능과 인증 기능을 다시 확인한다.
+- 기존에 정리한 중복 프로젝트 폴더를 다시 생성하지 않는다.
+
+## 13. 향후 개선 사항
+
+- 관리자 페이지 개선
+- 데이터베이스 스키마 최신화
+- 로그인 및 인증 보안 강화
+- 사용자별 직관 계획 DB 연동
+- 직관 계획 CRUD 구현
+- MVC 또는 MVCS 구조 개선
+- 프로젝트 전용 SKILL.md 작성
+- 자동화 테스트 및 GitHub Actions CI 구축
+- README 및 시스템 아키텍처 문서 작성
+- 사용자 테스트 및 서비스 KPI 측정
+
+완료된 기능과 향후 구현 예정인 기능을 명확하게 구분한다.
