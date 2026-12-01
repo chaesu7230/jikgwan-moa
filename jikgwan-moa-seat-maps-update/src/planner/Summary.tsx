@@ -5,9 +5,10 @@ import { budgetLabel, priceLabel, rangeLabel, styles, won, type Candidate } from
 import { transportLabel, type Draft } from "./storage";
 import { foodPrice, panel, PriceText, primary, secondary, travelNotes } from "./Steps";
 
-export function PlanSummary({ draft, stadium, guide, seat, foods, saving, onSave, onEdit, onReset }: {
+export function PlanSummary({ draft, stadium, guide, seat, foods, saving, onSave, onEdit, onReset, accountSaved = false, busy = false }: {
   draft: Draft; stadium: Stadium; guide?: SeatGuide; seat: Candidate; foods: Food[]; saving: string;
-  onSave: () => boolean; onEdit: () => void; onReset: () => void;
+  onSave: () => boolean | Promise<boolean>; onEdit: () => void; onReset: () => void;
+  accountSaved?: boolean; busy?: boolean;
 }) {
   const savedDialog = useRef<HTMLDialogElement>(null);
   const [shared, setShared] = useState("");
@@ -87,7 +88,7 @@ export function PlanSummary({ draft, stadium, guide, seat, foods, saving, onSave
       <p className="mt-3 text-xs leading-5 text-stone-700">참고 금액이에요. 경기별 요금과 수수료, 교통비는 예매 및 방문 전에 확인해 주세요.</p>
     </section>
     <div className="flex flex-wrap gap-2">
-      <button type="button" className={primary} onClick={() => { if (onSave()) savedDialog.current?.showModal(); }}>계획 저장하기</button>
+      <button type="button" className={primary} disabled={busy} onClick={async () => { if (await onSave()) savedDialog.current?.showModal(); }}>{busy ? "처리 중…" : "계획 저장하기"}</button>
       <button type="button" className={secondary} onClick={onEdit}>계획 수정하기</button>
       <button type="button" className={secondary} onClick={share}>계획 공유하기</button>
       <button type="button" className={secondary} onClick={onReset}>처음부터 다시 만들기</button>
@@ -96,7 +97,7 @@ export function PlanSummary({ draft, stadium, guide, seat, foods, saving, onSave
       className="fixed inset-0 m-auto w-[calc(100%_-_2rem)] max-w-sm rounded-2xl bg-white p-6 text-stone-900 shadow-xl backdrop:bg-stone-900/60">
       <CircleCheck aria-hidden="true" className="mb-3 text-emerald-800" size={28} />
       <h3 id="plan-saved-title" className="text-xl font-bold">계획 저장 완료</h3>
-      <p id="plan-saved-description" className="mt-2 text-sm leading-6 text-stone-700">이 브라우저에 저장했어요. 위의 저장한 계획에서 다시 열 수 있어요.</p>
+      <p id="plan-saved-description" className="mt-2 text-sm leading-6 text-stone-700">{accountSaved ? "내 계정에 저장했어요. 다른 기기에서도 같은 계정으로 다시 열 수 있어요." : "이 브라우저에 저장했어요. 위의 저장한 계획에서 다시 열 수 있어요."}</p>
       <form method="dialog" className="mt-5 flex justify-end"><button className={primary} type="submit" autoFocus>확인</button></form>
     </dialog>
     <p role="status" className="text-sm leading-6 text-stone-700">{[saving, copyStatus].filter(Boolean).join(" ")}</p>
