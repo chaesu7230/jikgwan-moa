@@ -241,4 +241,107 @@ app.delete("/api/bookmarks/:id", requireUser, async (req, res) => {
   res.json({ success: true });
 });
 
+// ---- 직관 계획 CRUD: 인증된 사용자 본인의 데이터만 처리한다 ----
+const planFields = "id, stadium_id, draft, created_at, updated_at";
+const planUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const planObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
+const planText = (value) => typeof value === "string" && value.length <= 512;
+const planTextList = (value) => Array.isArray(value) && value.length <= 500 && value.every(planText);
+
+function validPlanDate(value) {
+  if (value === "") return true;
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+function readPlanDraft(body) {
+  const d = body?.draft;
+  if (!planObject(d) || !planText(d.stadiumId) || !d.stadiumId.trim()
+    || !planText(d.guideKey) || !planText(d.seatKey)
+    || !Number.isSafeInteger(d.partySize) || d.partySize < 1
+    || !["", "20000", "30000", "50000", "any"].includes(d.budget)
+    || !validPlanDate(d.date)
+    || !["", "public", "car"].includes(d.transport)
+    || !planTextList(d.foodKeys) || !planObject(d.ticketPrices)) return null;
+
+  const p = d.preferences;
+  if (!planObject(p) || !["", "cheer", "view", "comfort", "special"].includes(p.style)
+    || !["상관없음", "1루", "3루", "중앙", "외야"].includes(p.side)
+    || !Array.isArray(p.avoid) || p.avoid.length > 4
+    || !p.avoid.every((v) => ["obstruction", "noise", "distance", "price"].includes(v))) return null;
+
+  const prices = Object.entries(d.ticketPrices);
+  if (prices.length > 500 || !prices.every(([k, v]) => planText(k)
+    && !["__proto__", "prototype", "constructor"].includes(k)
+    && Number.isSafeInteger(v) && v >= 0)) return null;
+
+  // 허용된 필드만 저장하며 user_id 등 클라이언트의 추가 필드는 무시한다.
+  return {
+    stadiumId: d.stadiumId, guideKey: d.guideKey, partySize: d.partySize,
+    budget: d.budget, date: d.date,
+    preferences: { style: p.style, side: p.side, avoid: p.avoid },
+    seatKey: d.seatKey, ticketPrices: Object.fromEntries(prices),
+    foodKeys: d.foodKeys, transport: d.transport,
+  };
+}
+
+const toSavedPlan = (row) => ({
+  id: row.id, createdAt: row.created_at, updatedAt: row.updated_at, draft: row.draft,
+});
+
+function planWriteError(res, error) {
+  if (error.code === "23503") return fail(res, 404, "저장할 경기장 또는 사용자를 찾을 수 없어요.");
+  if (error.code === "23514" || error.code === "22P02") return fail(res, 400, "직관 계획 정보가 올바르지 않아요.");
+  return fail(res, 500, "직관 계획을 저장하지 못했어요.");
+}
+
+// 개인별 응답이 공유 캐시에 저장되지 않도록 한다.
+app.use("/api/plans", (_req, res, next) => {
+  res.set("Cache-Control", "private, no-store");
+  next();
+});
+
+// Read: 내 직관 계획 목록
+app.get("/api/plans", requireUser, async (req, res) => {
+  const { data, error } = await supabase.from("plans").select(planFields)
+    .eq("user_id", req.user.id).order("updated_at", { ascending: false });
+  if (error) return fail(res, 500, "직관 계획을 불러오지 못했어요.");
+  res.json(data.map(toSavedPlan));
+});
+
+// Create: 새로운 직관 계획 저장
+app.post("/api/plans", requireUser, async (req, res) => {
+  const draft = readPlanDraft(req.body);
+  if (!draft) return fail(res, 400, "직관 계획 정보가 올바르지 않아요.");
+  const { data, error } = await supabase.from("plans").insert({
+    user_id: req.user.id, stadium_id: draft.stadiumId, draft,
+  }).select(planFields).single();
+  if (error) return planWriteError(res, error);
+  res.status(201).json(toSavedPlan(data));
+});
+
+// Update: 내 직관 계획 수정
+app.put("/api/plans/:id", requireUser, async (req, res) => {
+  if (!planUuid.test(req.params.id)) return fail(res, 400, "직관 계획 ID가 올바르지 않아요.");
+  const draft = readPlanDraft(req.body);
+  if (!draft) return fail(res, 400, "직관 계획 정보가 올바르지 않아요.");
+  const { data, error } = await supabase.from("plans").update({
+    stadium_id: draft.stadiumId, draft, updated_at: new Date().toISOString(),
+  }).eq("id", req.params.id).eq("user_id", req.user.id).select(planFields).maybeSingle();
+  if (error) return planWriteError(res, error);
+  if (!data) return fail(res, 404, "직관 계획을 찾을 수 없어요.");
+  res.json(toSavedPlan(data));
+});
+
+// Delete: 내 직관 계획 삭제
+app.delete("/api/plans/:id", requireUser, async (req, res) => {
+  if (!planUuid.test(req.params.id)) return fail(res, 400, "직관 계획 ID가 올바르지 않아요.");
+  const { data, error } = await supabase.from("plans").delete()
+    .eq("id", req.params.id).eq("user_id", req.user.id).select("id").maybeSingle();
+  if (error) return fail(res, 500, "직관 계획을 삭제하지 못했어요.");
+  if (!data) return fail(res, 404, "직관 계획을 찾을 수 없어요.");
+  res.json({ success: true });
+});
+
 export default app;
