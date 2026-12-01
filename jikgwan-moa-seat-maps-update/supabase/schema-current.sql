@@ -89,9 +89,48 @@ ALTER TABLE public.bookmarks ENABLE ROW LEVEL SECURITY;
 -- service_role 키는 클라이언트에 노출하지 않는다.
 
 -- 9. 향후 개선 사항
--- 사용자별 직관 계획 저장 테이블 추가
 -- 직관 계획 CRUD 구현
 -- 사용자별 데이터 접근 권한 검증
 -- 데이터 조회 성능 및 인덱스 개선
+
+
+
+
+-- 10. 사용자별 직관 계획 저장 테이블
+CREATE TABLE public.plans (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+
+    user_id UUID NOT NULL
+        REFERENCES auth.users(id) ON DELETE CASCADE,
+
+    stadium_id TEXT NOT NULL
+        REFERENCES public.stadiums(id) ON DELETE RESTRICT,
+
+    draft JSONB NOT NULL,
+
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+
+    CONSTRAINT plans_draft_check CHECK (
+        jsonb_typeof(draft) = 'object'
+        AND draft @> jsonb_build_object('stadiumId', stadium_id)
+    )
+);
+
+-- 직관 계획 조회 인덱스
+CREATE INDEX plans_user_updated_idx
+    ON public.plans (user_id, updated_at DESC);
+
+CREATE INDEX plans_stadium_idx
+    ON public.plans (stadium_id);
+
+-- 직관 계획 접근 권한 설정
+ALTER TABLE public.plans ENABLE ROW LEVEL SECURITY;
+
+REVOKE ALL ON TABLE public.plans
+    FROM PUBLIC, anon, authenticated;
+
+GRANT SELECT, INSERT, UPDATE, DELETE
+    ON TABLE public.plans TO service_role;
 
 COMMIT;
