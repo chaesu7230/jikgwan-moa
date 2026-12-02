@@ -116,15 +116,8 @@ async function issueToken(email, password) {
   return { token: data.session.access_token, email: data.user.email };
 }
 
-app.post("/api/auth/signup", async (req, res) => {
-  if (!supabase) return fail(res, 503, "서버 설정이 아직 끝나지 않았어요.");
-  const c = readCredentials(req, res);
-  if (!c.email) return;
-  const { error } = await supabase.auth.admin.createUser({ email: c.email, password: c.password, email_confirm: true });
-  if (error) return fail(res, 409, "이미 가입된 이메일이거나 가입할 수 없는 이메일이에요.");
-  const session = await issueToken(c.email, c.password);
-  if (!session) return fail(res, 500, "가입은 됐지만 로그인에 실패했어요. 다시 로그인해 주세요.");
-  res.status(201).json(session);
+app.post("/api/auth/signup", (_req, res) => {
+  return fail(res, 403, "현재 이메일 회원가입은 지원하지 않아요. 구글 또는 네이버 로그인을 이용해 주세요.");
 });
 
 app.post("/api/auth/login", async (req, res) => {
