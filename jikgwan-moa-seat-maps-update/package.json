@@ -6,7 +6,8 @@
     "dev": "node scripts/dev.mjs",
     "build": "tsc -b && vite build",
     "db:init": "node scripts/db-init.mjs",
-    "check": "node ../_tools/check.mjs ."
+    "check": "npm test && npm run build",
+    "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.0",

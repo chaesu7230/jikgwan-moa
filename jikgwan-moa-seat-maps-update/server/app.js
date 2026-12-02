@@ -3,6 +3,7 @@ import stadiumsJson from "../public/data/stadiums.json" with { type: "json" };
 import seating from "../public/data/seating.json" with { type: "json" };
 import { randomBytes } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
+import { planUuid, readPlanDraft } from "./validators/plan.js";
 
 const app = express();
 app.use(express.json());
@@ -121,9 +122,9 @@ app.post("/api/auth/signup", (_req, res) => {
 });
 
 app.post("/api/auth/login", async (req, res) => {
-  if (!supabase) return fail(res, 503, "서버 설정이 아직 끝나지 않았어요.");
   const c = readCredentials(req, res);
   if (!c.email) return;
+  if (!supabase) return fail(res, 503, "서버 설정이 아직 끝나지 않았어요.");
   const session = await issueToken(c.email, c.password);
   if (!session) return fail(res, 401, "이메일 또는 비밀번호가 맞지 않아요.");
   res.json(session);
@@ -236,49 +237,6 @@ app.delete("/api/bookmarks/:id", requireUser, async (req, res) => {
 
 // ---- 직관 계획 CRUD: 인증된 사용자 본인의 데이터만 처리한다 ----
 const planFields = "id, stadium_id, draft, created_at, updated_at";
-const planUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const planObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
-const planText = (value) => typeof value === "string" && value.length <= 512;
-const planTextList = (value) => Array.isArray(value) && value.length <= 500 && value.every(planText);
-
-function validPlanDate(value) {
-  if (value === "") return true;
-  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const date = new Date(`${value}T00:00:00Z`);
-  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
-}
-
-function readPlanDraft(body) {
-  const d = body?.draft;
-  if (!planObject(d) || !planText(d.stadiumId) || !d.stadiumId.trim()
-    || !planText(d.guideKey) || !planText(d.seatKey)
-    || !Number.isSafeInteger(d.partySize) || d.partySize < 1
-    || !["", "20000", "30000", "50000", "any"].includes(d.budget)
-    || !validPlanDate(d.date)
-    || !["", "public", "car"].includes(d.transport)
-    || !planTextList(d.foodKeys) || !planObject(d.ticketPrices)) return null;
-
-  const p = d.preferences;
-  if (!planObject(p) || !["", "cheer", "view", "comfort", "special"].includes(p.style)
-    || !["상관없음", "1루", "3루", "중앙", "외야"].includes(p.side)
-    || !Array.isArray(p.avoid) || p.avoid.length > 4
-    || !p.avoid.every((v) => ["obstruction", "noise", "distance", "price"].includes(v))) return null;
-
-  const prices = Object.entries(d.ticketPrices);
-  if (prices.length > 500 || !prices.every(([k, v]) => planText(k)
-    && !["__proto__", "prototype", "constructor"].includes(k)
-    && Number.isSafeInteger(v) && v >= 0)) return null;
-
-  // 허용된 필드만 저장하며 user_id 등 클라이언트의 추가 필드는 무시한다.
-  return {
-    stadiumId: d.stadiumId, guideKey: d.guideKey, partySize: d.partySize,
-    budget: d.budget, date: d.date,
-    preferences: { style: p.style, side: p.side, avoid: p.avoid },
-    seatKey: d.seatKey, ticketPrices: Object.fromEntries(prices),
-    foodKeys: d.foodKeys, transport: d.transport,
-  };
-}
-
 const toSavedPlan = (row) => ({
   id: row.id, createdAt: row.created_at, updatedAt: row.updated_at, draft: row.draft,
 });
