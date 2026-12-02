@@ -73,6 +73,7 @@
 - GET `/api/stadiums/:id`: 경기장 상세 조회
 - POST `/api/auth/signup`: 회원가입
 - POST `/api/auth/login`: 로그인
+- POST `/api/auth/logout`: 로그아웃(서버에서 세션 폐기)
 - GET `/api/auth/:provider/start`: 소셜 로그인 시작
 - GET `/api/auth/:provider/callback`: 소셜 로그인 콜백
 - GET `/api/bookmarks`: 사용자 북마크 조회
@@ -112,7 +113,7 @@ API 변경 시 기존 응답 형식과 프론트엔드의 호환성을 확인한
 - 소셜 로그인 변경 시 운영 도메인과 OAuth 콜백 주소의 일치 여부를 확인한다.
 - 사용자 입력값을 서버에서 검증한다.
 
-현재 토큰 저장 및 전달 방식, 이메일 인증 절차는 별도의 보안 개선 대상으로 관리한다.
+로그아웃 시 서버에서 세션을 폐기하고, 토큰 만료 시 자동 로그아웃과 안내를 한다. 토큰 자동 갱신은 구현하지 않았고(만료되면 다시 로그인), 토큰은 localStorage에 저장한다. 이메일 인증 절차는 별도의 개선 대상이다.
 
 ## 9. 코드 작성 규칙
 

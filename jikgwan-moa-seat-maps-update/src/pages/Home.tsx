@@ -6,7 +6,7 @@ import { useStadiums } from "../stadiums";
 
 export default function Home() {
   const { data: stadiums, error } = useStadiums();
-  const { session, bookmarks, logout } = useAuth();
+  const { session, notice, bookmarks, logout } = useAuth();
   const saved = stadiums?.filter((s) => bookmarks.includes(s.id)) ?? [];
   return (
     <main className="min-h-screen bg-stone-50 text-stone-900" style={{ wordBreak: "keep-all" }}>
@@ -21,6 +21,7 @@ export default function Home() {
               <Link to="/login" className="rounded-full bg-white/15 px-3 py-1 font-semibold">로그인</Link>
             )}
           </div>
+          {notice && <p role="status" className="mt-4 rounded-lg bg-white/15 px-3 py-2 text-sm text-emerald-50">{notice}</p>}
           <h1 className="mt-3 text-3xl font-bold leading-tight tracking-tight sm:text-5xl">야구 직관의 모든 정보,<br />한곳에 모아!</h1>
           <p className="mt-4 leading-7 text-emerald-100">좌석 시야, 구장 먹거리, 교통·주차까지. 처음 가는 야구장도 여러 사이트를 뒤지지 않고 준비해요.</p>
           <Link to="/planner" className="mt-5 inline-flex min-h-11 items-center rounded-full bg-white px-4 py-2 text-sm font-bold text-emerald-950 hover:bg-emerald-50">나만의 직관 플래너 시작 →</Link>

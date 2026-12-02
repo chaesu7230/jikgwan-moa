@@ -63,3 +63,12 @@ export async function socialCallback(req, res) {
     backToLogin(res, "로그인에 실패했어요. 잠시 후 다시 시도해 주세요.");
   }
 }
+
+// 로그아웃: 이 로그인 세션을 서버에서도 폐기한다
+export async function logout(req, res) {
+  const token = (req.get("authorization") ?? "").replace(/^Bearer /i, "");
+  if (!supabase || !token) return fail(res, 401, "로그인이 필요해요.");
+  const { error } = await supabase.auth.admin.signOut(token, "local");
+  if (error) return fail(res, 401, "이미 로그아웃됐거나 만료된 로그인이에요.");
+  res.json({ success: true });
+}

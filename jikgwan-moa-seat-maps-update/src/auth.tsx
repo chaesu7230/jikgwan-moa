@@ -3,6 +3,7 @@ import { createContext, use, useCallback, useEffect, useMemo, useState, type Rea
 type Session = { token: string; email: string };
 type AuthValue = {
   session: Session | null;
+  notice: string | null;
   bookmarks: string[];
   login: (mode: "login" | "signup", email: string, password: string) => Promise<string | null>;
   logout: () => void;
@@ -13,23 +14,56 @@ type AuthValue = {
 const AuthContext = createContext<AuthValue | null>(null);
 const KEY = "jikgwan-session";
 
+// 토큰의 만료 시각(ms). 읽을 수 없으면 null
+function expiryOf(token: string): number | null {
+  try {
+    const b = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    const exp = JSON.parse(atob(b)).exp;
+    return typeof exp === "number" ? exp * 1000 : null;
+  } catch { return null; }
+}
+const isExpired = (s: Session | null) => {
+  const at = s ? expiryOf(s.token) : null;
+  return at !== null && at <= Date.now();
+};
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(() => {
-    try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch { return null; }
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (isExpired(saved)) { localStorage.removeItem(KEY); return null; }
+      return saved;
+    } catch { return null; }
   });
+  const [notice, setNotice] = useState<string | null>(null);
   const [bookmarks, setBookmarks] = useState<string[]>([]);
 
-  const logout = useCallback(() => {
+  const clear = useCallback((message: string | null) => {
     localStorage.removeItem(KEY);
     setSession(null);
     setBookmarks([]);
+    setNotice(message);
   }, []);
+
+  const logout = useCallback(() => {
+    const token = session?.token;
+    clear(null);
+    if (token) fetch("/api/auth/logout", { method: "POST", headers: { Authorization: `Bearer ${token}` } }).catch(() => {});
+  }, [session, clear]);
+
+  // 만료 시각이 되면 자동으로 로그아웃하고 안내한다
+  useEffect(() => {
+    const at = session ? expiryOf(session.token) : null;
+    if (!at) return;
+    const id = window.setTimeout(() => clear("로그인이 만료됐어요. 다시 로그인해 주세요."), Math.max(at - Date.now(), 0));
+    return () => window.clearTimeout(id);
+  }, [session, clear]);
 
   const call = useCallback(async (method: string, path: string, s: Session) => {
     const res = await fetch(path, { method, headers: { Authorization: `Bearer ${s.token}` } });
-    if (res.status === 401) logout();
+    if (res.status === 401) clear("로그인이 만료됐어요. 다시 로그인해 주세요.");
     return res;
-  }, [logout]);
+  }, [clear]);
 
   useEffect(() => {
     if (!session) return;
@@ -44,6 +78,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const data = await res.json();
       if (!res.ok) return data.message ?? "문제가 생겼어요. 다시 시도해 주세요.";
       localStorage.setItem(KEY, JSON.stringify(data));
+      setNotice(null);
       setSession(data);
       return null;
     } catch {
@@ -65,7 +100,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return res.ok;
   };
 
-  const value = useMemo(() => ({ session, bookmarks, login, logout, acceptSession, toggleBookmark }), [session, bookmarks]); // eslint-disable-line react-hooks/exhaustive-deps
+  const value = useMemo(() => ({ session, notice, bookmarks, login, logout, acceptSession, toggleBookmark }), [session, notice, bookmarks]); // eslint-disable-line react-hooks/exhaustive-deps
   return <AuthContext value={value}>{children}</AuthContext>;
 }
 
