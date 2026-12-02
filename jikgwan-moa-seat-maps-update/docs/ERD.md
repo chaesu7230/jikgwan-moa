@@ -45,7 +45,10 @@ erDiagram
 - `plans_stadium_idx` (stadium_id)
 
 ## 접근 제어
-`plans`는 RLS를 켜고 anon·authenticated의 직접 권한을 회수했으며 서버(service_role)만 CRUD한다. 서버는 JWT로 확인한 사용자 ID만 조건에 쓴다. 다른 테이블의 RLS 정책은 별도 검증이 필요하다.
+2026-12-02 점검 결과(`supabase/rls-check.sql`):
+- 6개 테이블 모두 RLS 활성화, 정책은 없음. 따라서 anon·authenticated의 직접 접근은 모두 거절된다.
+- 서버(service_role)만 DB를 읽고 쓴다. 서버는 JWT로 확인한 사용자 ID만 조건에 쓴다.
+- 두 번째 방어선으로 `supabase/revoke-direct-access.sql`로 anon·authenticated의 테이블 권한을 회수한다. `plans`는 처음부터 회수되어 있다.
 
 ## 정규화 검토
 - 좌석·먹거리·교통은 경기장별 1:N 테이블로 분리되어 있다.
