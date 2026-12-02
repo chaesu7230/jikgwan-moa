@@ -1,0 +1,33 @@
+import { Router } from "express";
+import { requireUser } from "../middleware/auth.js";
+import * as stadium from "../controllers/stadiumController.js";
+import * as auth from "../controllers/authController.js";
+import * as bookmark from "../controllers/bookmarkController.js";
+import * as plan from "../controllers/planController.js";
+
+const router = Router();
+
+router.get("/stadiums", stadium.list);
+router.get("/stadiums/:id", stadium.detail);
+router.get("/health", stadium.health);
+
+router.post("/auth/signup", auth.signup);
+router.post("/auth/login", auth.login);
+router.get("/auth/:provider/start", auth.socialStart);
+router.get("/auth/:provider/callback", auth.socialCallback);
+
+router.get("/bookmarks", requireUser, bookmark.list);
+router.put("/bookmarks/:id", requireUser, bookmark.add);
+router.delete("/bookmarks/:id", requireUser, bookmark.remove);
+
+// 개인별 응답이 공유 캐시에 저장되지 않도록 한다.
+router.use("/plans", (_req, res, next) => {
+  res.set("Cache-Control", "private, no-store");
+  next();
+});
+router.get("/plans", requireUser, plan.list);
+router.post("/plans", requireUser, plan.create);
+router.put("/plans/:id", requireUser, plan.update);
+router.delete("/plans/:id", requireUser, plan.remove);
+
+export default router;
