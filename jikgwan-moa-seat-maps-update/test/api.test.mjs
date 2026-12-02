@@ -58,3 +58,7 @@ test("계획 API는 개인 응답을 캐시하지 않는다", async () => {
 test("지원하지 않는 소셜 로그인은 404", async () => {
   assert.equal((await call("GET", "/api/auth/kakao/start")).status, 404);
 });
+
+test("로그아웃은 토큰이 없으면 401", async () => {
+  assert.equal((await call("POST", "/api/auth/logout")).status, 401);
+});

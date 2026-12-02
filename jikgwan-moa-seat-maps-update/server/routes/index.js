@@ -13,6 +13,7 @@ router.get("/health", stadium.health);
 
 router.post("/auth/signup", auth.signup);
 router.post("/auth/login", auth.login);
+router.post("/auth/logout", auth.logout);
 router.get("/auth/:provider/start", auth.socialStart);
 router.get("/auth/:provider/callback", auth.socialCallback);
 

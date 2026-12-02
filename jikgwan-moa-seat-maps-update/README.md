@@ -40,7 +40,7 @@ npm run build   # 타입 검사와 빌드
 | `test/` | 자동 테스트 |
 
 ## API
-`GET /api/health`, `GET /api/stadiums`, `GET /api/stadiums/:id`, `POST /api/auth/login`, `GET /api/auth/:provider/start|callback`,
+`GET /api/health`, `GET /api/stadiums`, `GET /api/stadiums/:id`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/:provider/start|callback`,
 `GET|PUT|DELETE /api/bookmarks`, `GET|POST /api/plans`, `PUT|DELETE /api/plans/:id` (보호된 API는 로그인 토큰 필요)
 
 ## 문서
