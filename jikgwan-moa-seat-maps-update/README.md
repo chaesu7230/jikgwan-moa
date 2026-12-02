@@ -27,8 +27,13 @@ npm run build   # 타입 검사와 빌드
 |---|---|
 | `src/pages/` | 화면 (홈, 구장 상세, 로그인, 플래너, 소개) |
 | `src/planner/` | 좌석 추천(`recommend.ts`), 계획 저장(`storage.ts`) |
-| `server/app.js` | Express REST API |
-| `server/validators/` | 입력 검증 |
+| `server/app.js` | Express 앱 구성 |
+| `server/routes/` | URL과 컨트롤러 연결 |
+| `server/controllers/` | 요청·응답 처리 |
+| `server/models/` | Supabase 데이터 접근 |
+| `server/services/` | 인증·OAuth 로직 |
+| `server/middleware/` | 로그인 확인 |
+| `server/config/`, `utils/`, `validators/` | 설정, 공통 응답, 입력 검증 |
 | `api/index.js` | Vercel 서버리스 진입점 |
 | `public/data/` | 구장·좌석 예비 데이터와 배치도 이미지 |
 | `supabase/` | DB 스키마 기록 |

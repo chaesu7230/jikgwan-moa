@@ -1,0 +1,65 @@
+import { randomBytes } from "node:crypto";
+import { supabase, newAuthClient } from "../config/supabase.js";
+import { parseCredentials, issueToken } from "../services/authService.js";
+import { providers } from "../services/oauthProviders.js";
+import { fail } from "../utils/http.js";
+
+const origin = (req) => process.env.APP_URL ?? `${req.get("x-forwarded-proto")?.split(",")[0] ?? req.protocol}://${req.get("x-forwarded-host") ?? req.get("host")}`;
+const cookieOf = (req, name) => (req.get("cookie") ?? "").split(/;\s*/).map((c) => c.split("=")).find(([k]) => k === name)?.[1];
+const backToLogin = (res, message) => res.redirect(`/login?error=${encodeURIComponent(message)}`);
+
+export const signup = (_req, res) =>
+  fail(res, 403, "현재 이메일 회원가입은 지원하지 않아요. 구글 또는 네이버 로그인을 이용해 주세요.");
+
+export async function login(req, res) {
+  const c = parseCredentials(req.body);
+  if (c.error) return fail(res, 400, c.error);
+  if (!supabase) return fail(res, 503, "서버 설정이 아직 끝나지 않았어요.");
+  const session = await issueToken(c.email, c.password);
+  if (!session) return fail(res, 401, "이메일 또는 비밀번호가 맞지 않아요.");
+  res.json(session);
+}
+
+export function socialStart(req, res) {
+  const p = providers[req.params.provider];
+  if (!p) return fail(res, 404, "지원하지 않는 로그인 방식이에요.");
+  if (!p.id() || !p.secret()) return backToLogin(res, "이 로그인은 아직 준비 중이에요.");
+  const state = randomBytes(16).toString("hex");
+  const q = new URLSearchParams({
+    response_type: "code", client_id: p.id(), state,
+    redirect_uri: `${origin(req)}/api/auth/${req.params.provider}/callback`,
+  });
+  if (p.scope) q.set("scope", p.scope);
+  res.cookie("oauth_state", state, { httpOnly: true, sameSite: "lax", secure: req.protocol === "https" || req.get("x-forwarded-proto") === "https", maxAge: 10 * 60 * 1000 });
+  res.redirect(`${p.authorize}?${q}`);
+}
+
+export async function socialCallback(req, res) {
+  const p = providers[req.params.provider];
+  if (!p || !supabase) return backToLogin(res, "로그인에 실패했어요.");
+  const { code, state } = req.query;
+  if (!code || !state || state !== cookieOf(req, "oauth_state")) return backToLogin(res, "로그인이 취소됐거나 만료됐어요. 다시 시도해 주세요.");
+  res.clearCookie("oauth_state");
+  try {
+    const tr = await fetch(p.token, {
+      method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        grant_type: "authorization_code", code: String(code), state: String(state), client_id: p.id(), client_secret: p.secret(),
+        redirect_uri: `${origin(req)}/api/auth/${req.params.provider}/callback`,
+      }),
+    });
+    const t = await tr.json();
+    if (!t.access_token) throw new Error(`token:${t.error ?? "none"}`);
+    const { email, display } = await p.profile(t.access_token);
+    // 비밀번호 없이 Supabase 로그인 토큰을 만든다(없는 계정은 이때 생성된다)
+    const { data: link, error } = await supabase.auth.admin.generateLink({ type: "magiclink", email });
+    if (error) throw error;
+    const { data, error: e2 } = await newAuthClient().auth.verifyOtp({ token_hash: link.properties.hashed_token, type: "email" });
+    if (e2 || !data.session) throw e2 ?? new Error("세션 생성 실패");
+    const out = new URLSearchParams({ token: data.session.access_token, email: display });
+    res.redirect(`/auth/callback#${out}`);
+  } catch (e) {
+    console.warn("소셜 로그인 실패:", e.message ?? e);
+    backToLogin(res, "로그인에 실패했어요. 잠시 후 다시 시도해 주세요.");
+  }
+}
