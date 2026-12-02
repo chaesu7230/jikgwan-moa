@@ -1,0 +1,51 @@
+# 직관모아
+
+야구 관람객이 KBO 9개 구장의 좌석 시야, 먹거리, 교통·주차 정보를 한곳에서 보고 맞춤형 직관 계획을 세울 수 있는 웹서비스입니다.
+
+운영 사이트: https://jikgwan-moa.vercel.app
+
+## 주요 기능
+- 구장 9곳 상세 정보, 좌석 배치도, 먹거리, 교통·주차
+- 구글·네이버 소셜 로그인, 구장 북마크
+- 규칙·가중치 기반 좌석 추천과 6단계 직관 플래너
+- 직관 계획 저장·수정·삭제 (로그인 사용자별 DB 저장)
+
+## 기술 스택
+React · TypeScript · Vite · Tailwind CSS / Node.js · Express / Supabase(PostgreSQL, Auth) / GitHub Actions · Vercel
+
+## 실행
+```bash
+npm ci
+npm run dev     # 개발 서버
+npm test        # 자동 테스트 (Supabase 키 불필요)
+npm run build   # 타입 검사와 빌드
+```
+서버 환경 변수: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` 등은 Vercel/로컬 환경에만 두고 저장소에 올리지 않습니다.
+
+## 구조
+| 경로 | 역할 |
+|---|---|
+| `src/pages/` | 화면 (홈, 구장 상세, 로그인, 플래너, 소개) |
+| `src/planner/` | 좌석 추천(`recommend.ts`), 계획 저장(`storage.ts`) |
+| `server/app.js` | Express REST API |
+| `server/validators/` | 입력 검증 |
+| `api/index.js` | Vercel 서버리스 진입점 |
+| `public/data/` | 구장·좌석 예비 데이터와 배치도 이미지 |
+| `supabase/` | DB 스키마 기록 |
+| `test/` | 자동 테스트 |
+
+## API
+`GET /api/health`, `GET /api/stadiums`, `GET /api/stadiums/:id`, `POST /api/auth/login`, `GET /api/auth/:provider/start|callback`,
+`GET|PUT|DELETE /api/bookmarks`, `GET|POST /api/plans`, `PUT|DELETE /api/plans/:id` (보호된 API는 로그인 토큰 필요)
+
+## 문서
+- [AGENTS.md](AGENTS.md): 개발 지침
+- [DESIGN.md](DESIGN.md): UI 기준
+- [SEATING.md](SEATING.md): 좌석 데이터 출처
+- [docs/ERD.md](docs/ERD.md): DB 설계
+- [SKILL.md](SKILL.md): AI 작업 지침
+
+## 알려진 한계
+- 이메일 회원가입은 비활성화(구글·네이버만 사용)
+- 관리자 기능 보류, 서버 코드 구조 개선 예정
+- 좌석 가격·시야는 확인된 범위만 표시하며 예시는 화면에 표기
