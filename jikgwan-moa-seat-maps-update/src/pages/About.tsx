@@ -75,7 +75,7 @@ export default function About() {
       <div className="mx-auto max-w-3xl px-5 py-8">
         <Link
           to="/"
-          className="text-sm text-emerald-800 underline"
+          className="inline-block py-2 text-sm text-emerald-800 underline"
         >
           ← 직관모아 홈
         </Link>

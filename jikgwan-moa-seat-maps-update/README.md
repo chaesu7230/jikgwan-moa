@@ -48,6 +48,7 @@ npm run build   # 타입 검사와 빌드
 - [DESIGN.md](DESIGN.md): UI 기준
 - [SEATING.md](SEATING.md): 좌석 데이터 출처
 - [docs/ERD.md](docs/ERD.md): DB 설계
+- [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md): 접근성 점검 기록
 - [SKILL.md](SKILL.md): AI 작업 지침
 
 ## 알려진 한계

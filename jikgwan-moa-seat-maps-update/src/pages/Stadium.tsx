@@ -31,7 +31,7 @@ export default function Stadium() {
     <main className="min-h-screen bg-stone-50 text-stone-900" style={{ wordBreak: "keep-all" }}>
       <header className="px-5 pb-8 pt-6 text-white" style={{ background: s.color }}>
         <div className="mx-auto max-w-4xl">
-          <Link to="/" className="text-sm underline-offset-2 hover:underline">← 경기장 목록</Link>
+          <Link to="/" className="inline-block py-2 text-sm underline-offset-2 hover:underline">← 경기장 목록</Link>
           <div className="mt-4 flex items-start justify-between gap-3">
             <h1 className="text-3xl font-bold tracking-tight">{s.name}</h1>
             <BookmarkButton id={s.id} />
@@ -68,9 +68,9 @@ export default function Stadium() {
             <h2 className="font-bold text-emerald-900">나의 직관 계획</h2>
             <ul className="mt-3 space-y-2">
               {tasks.map((t) => (
-                <li key={t}><label className="flex items-center gap-2 text-sm">
-                  <input type="checkbox" checked={done.includes(t)} onChange={() => toggle(t)} className="h-4 w-4 accent-emerald-800" />
-                  <span className={done.includes(t) ? "line-through text-stone-400" : ""}>{t}</span></label></li>
+                <li key={t}><label className="flex min-h-8 items-center gap-2 text-sm">
+                  <input type="checkbox" checked={done.includes(t)} onChange={() => toggle(t)} className="h-5 w-5 accent-emerald-800" />
+                  <span className={done.includes(t) ? "line-through text-stone-500" : ""}>{t}</span></label></li>
               ))}
             </ul>
             <p className="mt-3 text-xs text-stone-500">{done.length}/{tasks.length} 완료 · 이 기기에 저장돼요</p>
