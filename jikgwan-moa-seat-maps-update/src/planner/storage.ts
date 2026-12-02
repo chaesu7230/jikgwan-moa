@@ -84,3 +84,109 @@ export function savePlan(draft: Draft, saved?: SavedPlan): SavedPlan {
 }
 
 export const transportLabel = { public: "대중교통", car: "자가용" } as const;
+
+
+// ---- Supabase DB 연동 ----
+
+async function requestPlans(
+  token: string,
+  method: string,
+  path: string,
+  draft?: Draft
+): Promise<unknown> {
+  const res = await fetch(path, {
+    method,
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    cache: "no-store",
+    body: draft === undefined
+      ? undefined
+      : JSON.stringify({ draft }),
+  });
+
+  if (res.status === 401) {
+    throw new Error("로그인이 만료됐어요. 다시 로그인해 주세요.");
+  }
+
+  const data = await res.json();
+
+  if (!res.ok) {
+    throw new Error(
+      data.message ?? "직관 계획 처리에 실패했어요."
+    );
+  }
+
+  return data;
+}
+
+// 서버에서 받은 계획 데이터 검증
+function parseRemotePlan(value: unknown): SavedPlan {
+  const row = value as SavedPlan | null;
+
+  if (!row || typeof row.id !== "string") {
+    throw new Error("저장된 계획 정보가 올바르지 않아요.");
+  }
+
+  const plan = parsePlan(
+    JSON.stringify(row),
+    prefix + row.id
+  );
+
+  if (!plan) {
+    throw new Error("저장된 계획 정보가 올바르지 않아요.");
+  }
+
+  return plan;
+}
+
+// Read: 내 직관 계획 조회
+export async function readRemotePlans(
+  token: string
+): Promise<SavedPlan[]> {
+  const data = await requestPlans(
+    token, "GET", "/api/plans"
+  );
+
+  if (!Array.isArray(data)) {
+    throw new Error("직관 계획 목록을 불러오지 못했어요.");
+  }
+
+  return data.map(parseRemotePlan);
+}
+
+// Create / Update: 직관 계획 생성 및 수정
+export async function saveRemotePlan(
+  token: string,
+  draft: Draft,
+  saved?: SavedPlan
+): Promise<SavedPlan> {
+  const method = saved ? "PUT" : "POST";
+  const path = saved
+    ? `/api/plans/${encodeURIComponent(saved.id)}`
+    : "/api/plans";
+
+  const data = await requestPlans(
+    token, method, path, draft
+  );
+
+  return parseRemotePlan(data);
+}
+
+// Delete: 직관 계획 삭제
+export async function deleteRemotePlan(
+  token: string,
+  id: string
+): Promise<void> {
+  await requestPlans(
+    token,
+    "DELETE",
+    `/api/plans/${encodeURIComponent(id)}`
+  );
+}
+
+// 비로그인 사용자의 브라우저 저장 계획 삭제
+export function deleteLocalPlan(id: string): void {
+  localStorage.removeItem(prefix + id);
+}
