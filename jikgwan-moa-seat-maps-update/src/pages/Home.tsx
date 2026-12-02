@@ -64,7 +64,7 @@ export default function Home() {
             </li>
           ))}
         </ol>
-        <p className="mt-10 text-xs text-stone-500"><Link to="/about" className="mr-2 font-semibold text-emerald-800 underline">서비스 기획 소개</Link>표시된 “예시” 정보는 공식 안내로 확인해 주세요.</p>
+        <p className="mt-10 text-xs text-stone-500"><Link to="/about" className="mr-2 inline-block py-2 font-semibold text-emerald-800 underline">서비스 기획 소개</Link>표시된 “예시” 정보는 공식 안내로 확인해 주세요.</p>
       </section>
     </main>
   );

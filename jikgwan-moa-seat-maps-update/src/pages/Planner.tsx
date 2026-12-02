@@ -19,7 +19,7 @@ export default function Planner() {
   return <main className="min-h-screen bg-stone-50 text-stone-900 [word-break:keep-all]">
     <header className="bg-emerald-900 px-5 pb-8 pt-6 text-white">
       <div className="mx-auto max-w-4xl">
-        <Link to="/" className="inline-block text-sm font-semibold text-emerald-100 hover:underline">← 경기장 목록</Link>
+        <Link to="/" className="inline-block py-2 text-sm font-semibold text-emerald-100 hover:underline">← 경기장 목록</Link>
         <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">나만의 직관 플래너</h1>
       </div>
     </header>

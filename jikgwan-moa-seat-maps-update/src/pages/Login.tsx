@@ -23,7 +23,7 @@ export default function Login() {
   return (
     <main className="min-h-screen bg-stone-50 px-5 py-10 text-stone-900" style={{ wordBreak: "keep-all" }}>
       <div className="mx-auto max-w-sm">
-        <Link to="/" className="text-sm text-emerald-800 underline">← 직관모아 홈</Link>
+        <Link to="/" className="inline-block py-2 text-sm text-emerald-800 underline">← 직관모아 홈</Link>
         <h1 className="mt-4 text-2xl font-bold">{mode === "login" ? "로그인" : "회원가입"}</h1>
         <p className="mt-1 text-sm text-stone-600">로그인하면 관심 경기장을 북마크로 저장해 둘 수 있어요.</p>
         <form onSubmit={submit} className="mt-6 space-y-4 rounded-2xl bg-white p-5 ring-1 ring-stone-200">
