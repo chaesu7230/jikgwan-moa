@@ -1,6 +1,5 @@
 // 홈 상단 배경: 하늘에서 내려다본 야구장 일러스트. 사진 대신 직접 그린 SVG 라 저작권 걱정이 없다.
 const c = {
-  paper: "#eef6e6",
   grass: "#5fb14a", grassDark: "#4fa03c", line: "#2e6b24",
   dirt: "#d9844a", dirtDark: "#b9673a", dirtLight: "#e9a06a",
 };
@@ -10,23 +9,15 @@ export default function HeroArt() {
     <div aria-hidden className="pointer-events-none absolute inset-0">
       <svg className="h-full w-full" viewBox="0 0 1440 520" preserveAspectRatio="xMaxYMid slice">
         <defs>
-          {/* 크레파스 질감: 종이 결(고운 알갱이)만큼 빈틈을 내서 바탕 종이가 비쳐 보이게 한다 */}
-          <filter id="crayon" x="-10%" y="-10%" width="120%" height="120%" colorInterpolationFilters="sRGB">
-            <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="3" result="warp" />
-            <feDisplacementMap in="SourceGraphic" in2="warp" scale="6" xChannelSelector="R" yChannelSelector="G" result="rough" />
-            <feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="2" seed="11" result="grain" />
-            <feComponentTransfer in="grain" result="holes">
-              <feFuncA type="linear" slope="12" intercept="-3.6" />
-            </feComponentTransfer>
-            {/* 빈틈을 완전히 비우지 않고 살짝만 비치게 */}
-            <feComponentTransfer in="holes" result="mask">
-              <feFuncA type="linear" slope="0.45" intercept="0.55" />
-            </feComponentTransfer>
-            <feComposite in="rough" in2="mask" operator="in" />
+          {/* 크레파스 종이 결: 고운 노이즈에서 흰 알갱이만 남긴 얇은 층. 그림 자체에는 필터를 걸지 않아서
+              필터를 못 그리는 브라우저(일부 Safari)에서도 그림은 그대로 보이고 질감만 빠진다. */}
+          <filter id="crayon-grain" x="0" y="0" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="2" seed="11" />
+            <feColorMatrix type="matrix" values="0 0 0 0 0.94  0 0 0 0 0.97  0 0 0 0 0.9  0 0 0 -14 4.4" />
           </filter>
         </defs>
-        <rect width="1440" height="520" fill={c.paper} />
-        <g filter="url(#crayon)"><Field /></g>
+        <Field />
+        <rect width="1440" height="520" filter="url(#crayon-grain)" opacity="0.5" />
       </svg>
       {/* 흰 글자가 잘 읽히도록 왼쪽(모바일은 전체)을 어둡게 */}
       <div className="absolute inset-0 bg-green-950/45 sm:bg-transparent" />
