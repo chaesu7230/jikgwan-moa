@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import SeatingGuide from "../components/SeatingGuide";
 import BookmarkButton from "../components/BookmarkButton";
+import NearbyMap from "../components/NearbyMap";
 import { useStadiums } from "../stadiums";
 
 const tabs = ["좌석 정보", "교통·주차"] as const;
@@ -51,6 +52,7 @@ export default function Stadium() {
           <div className="space-y-3">
             {tab === "좌석 정보" && <SeatingGuide key={s.id} stadium={s} />}
             {tab === "교통·주차" && (<>
+              <NearbyMap stadiumId={s.id} />
               {s.transit.map((t) => (
                 <article key={t.title} className="rounded-xl bg-white p-4 ring-1 ring-stone-200">
                   <h2 className="font-bold">🚇 {t.title}</h2><p className="mt-1 text-sm leading-6 text-stone-700">{t.body}</p>

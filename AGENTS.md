@@ -78,6 +78,7 @@
 - GET `/api/health`: 서버 상태 확인
 - GET `/api/stadiums`: 경기장 목록 조회
 - GET `/api/stadiums/:id`: 경기장 상세 조회
+- GET `/api/stadiums/:id/nearby`: 경기장 주변 지하철역·주차장(카카오 로컬 검색, 서버 키 `KAKAO_REST_API_KEY` 없으면 503)
 - POST `/api/auth/signup`: 회원가입
 - POST `/api/auth/login`: 로그인
 - POST `/api/auth/logout`: 로그아웃(서버에서 세션 폐기)

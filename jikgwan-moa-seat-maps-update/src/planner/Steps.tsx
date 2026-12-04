@@ -2,6 +2,7 @@ import { Armchair, Eye, MapPin, Megaphone, Sparkles } from "lucide-react";
 import { Link } from "react-router";
 import type { ReactNode } from "react";
 import { SeatMap } from "../components/SeatingGuide";
+import NearbyMap from "../components/NearbyMap";
 import { seatReviewUrl, type SeatGuide, type Stadium } from "../stadiums";
 import {
   avoidance, budgetLabel, budgets, priceLabel, rangeLabel, sides, styles,
@@ -280,6 +281,7 @@ export function TravelStep({ stadium, guide, draft, update }: StepProps & { stad
           : guide?.sourceUrl && <a className={link} target="_blank" rel="noreferrer" href={guide.sourceUrl}>구단 공식 안내 ↗</a>}
       </div>
     </section>}
+    {draft.transport && <NearbyMap key={stadium.id} stadiumId={stadium.id} show={draft.transport === "car" ? "parking" : "stations"} />}
   </div>;
 }
 
