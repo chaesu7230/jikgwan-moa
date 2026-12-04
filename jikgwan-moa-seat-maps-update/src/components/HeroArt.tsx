@@ -1,5 +1,6 @@
 // 홈 상단 배경: 하늘에서 내려다본 야구장 일러스트. 사진 대신 직접 그린 SVG 라 저작권 걱정이 없다.
 const c = {
+  paper: "#cfe9b8",
   grass: "#5fb14a", grassDark: "#4fa03c", line: "#2e6b24",
   dirt: "#d9844a", dirtDark: "#b9673a", dirtLight: "#e9a06a",
 };
@@ -8,7 +9,18 @@ export default function HeroArt() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0">
       <svg className="h-full w-full" viewBox="0 0 1440 520" preserveAspectRatio="xMaxYMid slice">
-        <Field />
+        <defs>
+          {/* 크레파스 질감: 가장자리를 살짝 흔들고, 결 방향의 빈틈을 내서 종이가 비쳐 보이게 한다 */}
+          <filter id="crayon" x="-5%" y="-5%" width="110%" height="110%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="3" result="warp" />
+            <feDisplacementMap in="SourceGraphic" in2="warp" scale="8" xChannelSelector="R" yChannelSelector="G" result="rough" />
+            <feTurbulence type="fractalNoise" baseFrequency="0.55 0.045" numOctaves="3" seed="8" result="streak" />
+            <feColorMatrix in="streak" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.7 1.75" result="mask" />
+            <feComposite in="rough" in2="mask" operator="in" />
+          </filter>
+        </defs>
+        <rect width="1440" height="520" fill={c.paper} />
+        <g filter="url(#crayon)"><Field /></g>
       </svg>
       {/* 흰 글자가 잘 읽히도록 왼쪽(모바일은 전체)을 어둡게 */}
       <div className="absolute inset-0 bg-green-950/45 sm:bg-transparent" />
@@ -19,14 +31,6 @@ export default function HeroArt() {
 
 const hx = 1100, hy = 400; // 홈플레이트
 const first = [1260, 240], second = [hx, 80], third = [940, 240], mound = [hx, 240];
-
-function Player({ x, y, color = "#f9fafb" }: { x: number; y: number; color?: string }) {
-  return <g>
-    <ellipse cx={x + 4} cy={y + 12} rx="9" ry="4" fill="#000" opacity="0.18" />
-    <circle cx={x} cy={y} r="8" fill={color} stroke={c.line} strokeWidth="2" />
-    <circle cx={x} cy={y - 2} r="4" fill="#1f2937" />
-  </g>;
-}
 
 function Base({ x, y }: { x: number; y: number }) {
   return <rect x={x - 10} y={y - 10} width="20" height="20" rx="2" fill="#fff" stroke={c.line} strokeWidth="2.5" transform={`rotate(45 ${x} ${y})`} />;
@@ -60,15 +64,5 @@ function Field() {
     <rect x={hx + 12} y={hy - 16} width="22" height="32" rx="2" fill="none" stroke="#fff" strokeWidth="3" />
     <polygon points={`${hx - 9},${hy - 7} ${hx + 9},${hy - 7} ${hx + 9},${hy + 2} ${hx},${hy + 9} ${hx - 9},${hy + 2}`} fill="#fff" stroke={c.line} strokeWidth="2" />
     <Base x={first[0]} y={first[1]} /><Base x={second[0]} y={second[1]} /><Base x={third[0]} y={third[1]} />
-    {/* 선수(누구인지 알 수 없는 단순한 모양) */}
-    <Player x={mound[0]} y={mound[1] - 14} />
-    <Player x={hx} y={hy + 26} color="#9ca3af" />
-    <Player x={hx - 22} y={hy - 4} color="#fca5a5" />
-    <Player x={first[0] - 10} y={first[1] - 30} />
-    <Player x={third[0] + 10} y={third[1] - 30} />
-    <Player x={1180} y={120} />
-    <Player x={1020} y={120} />
-    <Player x={880} y={-10} />
-    <Player x={1320} y={-10} />
   </>;
 }
