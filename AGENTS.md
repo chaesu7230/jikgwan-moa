@@ -56,7 +56,11 @@
 
 북마크는 Supabase에 저장한다.
 
-직관 계획과 체크리스트는 현재 브라우저의 localStorage에 저장한다. 계정별 직관 계획 DB 연동은 향후 개선 사항이다.
+직관 계획은 로그인 여부에 따라 저장 위치가 다르다.
+
+- 로그인한 경우: Supabase `plans` 테이블에 계정별로 저장한다(`/api/plans`). 서버는 JWT로 확인한 사용자 ID로만 조회·수정·삭제한다.
+- 로그인하지 않은 경우: 브라우저 localStorage에 저장한다(`jikgwan-planner-v1:` 키). 로그인해도 자동으로 계정에 옮겨지지 않는다.
+- 경기장 상세의 준비 체크리스트는 로그인 여부와 관계없이 브라우저 localStorage에 저장한다(`plan-<경기장 ID>` 키).
 
 ## 5. 주요 페이지
 
@@ -81,6 +85,10 @@
 - GET `/api/bookmarks`: 사용자 북마크 조회
 - PUT `/api/bookmarks/:id`: 북마크 등록
 - DELETE `/api/bookmarks/:id`: 북마크 삭제
+- GET `/api/plans`: 내 직관 계획 목록 조회
+- POST `/api/plans`: 직관 계획 저장
+- PUT `/api/plans/:id`: 직관 계획 수정
+- DELETE `/api/plans/:id`: 직관 계획 삭제
 - GET `/api/admin/me`: 관리자 권한 확인
 - GET `/api/admin/stats`: 회원·북마크·계획 통계(읽기 전용)
 - GET `/api/admin/stadiums`, GET/PATCH `/api/admin/stadiums/:id`: 경기장 조회 및 수정
@@ -97,6 +105,7 @@ API 변경 시 기존 응답 형식과 프론트엔드의 호환성을 확인한
 - `zones`: 좌석 구역 정보. 좌석 요금은 `zones.price`(JSONB)
 - `transit`: 교통 및 주차 정보
 - `bookmarks`: 사용자별 북마크 정보
+- `plans`: 사용자별 직관 계획(`draft` JSONB)
 
 경기장 데이터는 Supabase 조회를 우선하며, 조회 실패 또는 데이터가 없는 경우 예비 JSON 데이터를 사용한다.
 
@@ -160,9 +169,10 @@ API 변경 시 기존 응답 형식과 프론트엔드의 호환성을 확인한
 - `npm ci`: 의존성 설치
 - `npm run dev`: 개발 환경 실행
 - `npm run build`: TypeScript 검사 및 빌드
-- `npm run db:init`: 데이터베이스 초기화용 명령. 운영 환경에서는 사용자 승인 없이 실행하지 않는다.
+- `npm test`: 자동 테스트(`test/*.test.mjs`, Supabase 키 없이 실행)
+- `npm run check`: 테스트와 빌드를 함께 실행
 
-현재 `npm run check`와 `test/checks.mjs`는 기존 템플릿 기반이므로 프로젝트 전용 테스트로 개선해야 한다.
+DB 구조 변경 SQL(`supabase/`)은 Supabase SQL Editor에서 실행하며, 운영 DB에는 사용자 승인 없이 실행하지 않는다.
 
 변경 후 다음 사항을 검증한다.
 
@@ -191,8 +201,7 @@ API 변경 시 기존 응답 형식과 프론트엔드의 호환성을 확인한
 
 - 데이터베이스 스키마 최신화
 - 로그인 및 인증 보안 강화
-- 사용자별 직관 계획 DB 연동
-- 직관 계획 CRUD 구현
+- 로그인 전 브라우저에 저장한 계획을 계정으로 옮기기
 - MVC 또는 MVCS 구조 개선
 - 프로젝트 전용 SKILL.md 작성
 - 자동화 테스트 및 GitHub Actions CI 구축
