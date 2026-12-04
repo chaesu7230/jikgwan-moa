@@ -2,9 +2,9 @@ import { Armchair, Eye, MapPin, Megaphone, Sparkles } from "lucide-react";
 import { Link } from "react-router";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { SeatMap } from "../components/SeatingGuide";
-import { seatReviewUrl, type Food, type SeatGuide, type Stadium } from "../stadiums";
+import { seatReviewUrl, type SeatGuide, type Stadium } from "../stadiums";
 import {
-  avoidance, budgetLabel, budgets, foodKey, priceLabel, rangeLabel, sides, styles, won,
+  avoidance, budgetLabel, budgets, priceLabel, rangeLabel, sides, styles,
   type Candidate, type Preferences, type Style, type rankSeats,
 } from "./recommend";
 import { transportLabel, type Draft } from "./storage";
@@ -290,71 +290,6 @@ export function SeatsStep({ stadium, guide, result, selected, comparison, onComp
     {result.overBudget.length > 0 && <p className="text-xs leading-6 text-stone-600">비교에 사용한 요금이 예산을 넘는 좌석 {result.overBudget.length}개를 제외했어요.</p>}
     {compared.length > 0 && <CompareTable seats={compared} />}
     <Link to={`/stadium/${stadium.id}`} target="_blank" className={`inline-block text-sm ${link}`}>구장 상세 열기 ↗</Link>
-  </div>;
-}
-
-const categories = {
-  "치킨·버거": /치킨|버거|핫도그|닭강정|통닭|피자/,
-  분식: /분식|라면|쫄면|만두|떡볶이|어묵|튀김|면류/,
-  "식사·안주": /족발|고기|새우|한식|도시락|맥주|식당|국수/,
-  "음료·간식": /음료|커피|스타벅스|빵|디저트|간식|아이스크림|스낵/,
-};
-const foodCategories = (food: Food) => {
-  const matched = Object.entries(categories).filter(([, re]) => re.test([food.name, food.menu].join(" "))).map(([label]) => label);
-  return matched.length ? matched : ["기타"];
-};
-export const foodPrice = (food: Food) => typeof food.price === "number" && Number.isSafeInteger(food.price) && food.price >= 0 ? food.price : undefined;
-const explicitBlock = (value: string) => value.trim().match(/^(\d{2,3}[A-Z]?)\s*(블록|구역)$/)?.[1];
-
-export function FoodsStep({ stadium, selected, onToggle, seat }: {
-  stadium: Stadium; selected: Food[]; onToggle: (food: Food) => void; seat?: Candidate;
-}) {
-  const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState("전체");
-  const options = Array.from(new Map(stadium.foods.map((food) => [foodKey(food), food])).values());
-  const seenCategories = ["전체", ...new Set(options.flatMap(foodCategories))];
-  const nameQuery = query.trim().toLowerCase();
-  const filtered = options.filter((food) =>
-    (filter === "전체" || foodCategories(food).includes(filter))
-    && [food.name, food.menu, food.where, food.note].join(" ").toLowerCase().includes(nameQuery));
-  const seatBlock = explicitBlock(seat?.zone.section ?? "");
-
-  return <div className="space-y-4">
-    <section className={panel}>
-      <label htmlFor="food-search" className="font-bold">먹거리 검색</label>
-      <input id="food-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)}
-        placeholder="메뉴 또는 위치" className="mt-2 min-h-11 w-full rounded-xl border border-stone-300 px-3 text-sm" />
-      <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="음식 종류">
-        {seenCategories.map((c) => <Choice key={c} selected={c === filter} onClick={() => setFilter(c)}>{c}</Choice>)}
-      </div>
-    </section>
-    <section className={panel} aria-label="선택한 먹거리">
-      <h3 className="font-bold">선택한 먹거리 ({selected.length}개)</h3>
-      {selected.length ? <ul className="mt-2 flex flex-wrap gap-2">{selected.map((food) => <li key={foodKey(food)}>
-        <button type="button" className={secondary} onClick={() => onToggle(food)} aria-label={`${food.name} 빼기`}>{food.name} ×</button>
-      </li>)}</ul> : <p className="mt-2 text-sm text-stone-600">원하는 메뉴를 담거나 바로 다음 단계로 넘어갈 수 있어요.</p>}
-    </section>
-    {!filtered.length && <Notice>{options.length ? "검색 조건에 맞는 먹거리가 없어요." : "이 구장에 등록된 먹거리 정보가 없어요."}</Notice>}
-    <div className="grid gap-3 sm:grid-cols-2">
-      {filtered.map((food) => {
-        const sample = /예시/.test([food.name, food.where, food.note].join(" "));
-        const added = selected.some((entry) => foodKey(entry) === foodKey(food));
-        const price = foodPrice(food);
-        const near = seatBlock && explicitBlock(food.where ?? "") === seatBlock;
-        return <article className={panel} key={foodKey(food)}>
-          {food.photoUrl && <img src={food.photoUrl} alt={food.menu || food.name} loading="lazy" className="mb-3 max-h-40 w-full rounded-lg object-cover" />}
-          <h3 className="font-bold">{food.name}</h3>
-          {food.menu && <p className="mt-1 text-sm">{food.menu}</p>}
-          <p className="mt-1 text-sm leading-6 text-stone-700">{food.where || "위치 확인 필요"}</p>
-          {near && <p className="text-sm font-semibold text-emerald-800">선택 좌석과 같은 블록에 있어요.</p>}
-          <p className="text-sm leading-6 text-stone-700">{food.note}</p>
-          <p className="mt-2 text-sm font-semibold">{price === undefined ? "가격 확인 필요" : won(price)}</p>
-          {sample ? <p className="mt-2 text-xs text-stone-600">예시 정보 · 공식 매장 안내를 확인해 주세요.</p>
-            : <button type="button" className={added ? secondary : primary} aria-pressed={added} onClick={() => onToggle(food)}
-                aria-label={`${food.name} ${added ? "선택 취소" : "담기"}`}>{added ? "선택 취소" : "계획에 담기"}</button>}
-        </article>;
-      })}
-    </div>
   </div>;
 }
 

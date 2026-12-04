@@ -4,7 +4,7 @@ import { Link } from "react-router";
 const mvp = [
   [
     "P1 핵심",
-    "9개 경기장 정보, 좌석별 시야, 구장 먹거리, 교통 및 주차 정보",
+    "9개 경기장 정보, 좌석별 시야, 교통 및 주차 정보",
     "bg-emerald-800 text-white",
   ],
   [
@@ -23,7 +23,6 @@ const flow = [
   "경기장 및 방문 조건 선택",
   "관람 취향 선택",
   "맞춤 좌석 추천 및 비교",
-  "먹거리 선택",
   "교통 및 주차 확인",
   "나의 직관 계획 저장",
 ];
@@ -112,7 +111,7 @@ export default function About() {
             {[
               [
                 "정보의 통합성",
-                "시야·먹거리·교통을 경기장별로 한곳에",
+                "시야·교통·주차를 경기장별로 한곳에",
               ],
               [
                 "탐색의 효율성",
@@ -138,7 +137,7 @@ export default function About() {
           <p className="mt-3 text-sm text-stone-600">
             차별점: 경기장 정보를 제공하는 데 그치지 않고,
             사용자 선호도와 예산을 반영한 좌석 추천부터
-            먹거리·교통 선택까지 하나의 직관 계획으로
+            교통 확인까지 하나의 직관 계획으로
             연결해요.
           </p>
         </Section>
@@ -165,7 +164,7 @@ export default function About() {
             중심으로 구성했으며, 현재는 KBO 주요 경기장
             9곳의 정보를 제공하도록 확장했어요.
             회원 기능, 북마크, 맞춤 좌석 추천 및
-            6단계 직관 플래너도 추가했어요.
+            5단계 직관 플래너도 추가했어요.
           </p>
 
           <Link
@@ -192,7 +191,7 @@ export default function About() {
               [
                 "Database",
                 "Supabase · PostgreSQL",
-                "경기장, 좌석, 먹거리, 교통 및 북마크 데이터 관리",
+                "경기장, 좌석, 교통, 북마크 및 직관 계획 데이터 관리",
               ],
               [
                 "Authentication",

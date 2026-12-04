@@ -7,6 +7,7 @@ import AuthCallback from "./pages/AuthCallback";
 import About from "./pages/About";
 import Stadium from "./pages/Stadium";
 import Planner from "./pages/Planner";
+import Admin from "./pages/Admin";
 
 // 직관모아 서비스의 페이지 라우팅을 관리한다.
 export const routes: RouteObject[] = [
@@ -19,6 +20,7 @@ export const routes: RouteObject[] = [
       { path: "/about", element: <About /> },
       { path: "/stadium/:id", element: <Stadium /> },
       { path: "/planner", element: <Planner /> },
+      { path: "/admin", element: <Admin /> },
       { path: "*", element: <Home /> },
     ],
   },

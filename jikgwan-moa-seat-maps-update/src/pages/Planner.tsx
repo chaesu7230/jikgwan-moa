@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { useAuth } from "../auth";
-import { useStadiums, type Food, type Stadium } from "../stadiums";
-import { foodKey, rankSeats, type Candidate } from "../planner/recommend";
+import { useStadiums, type Stadium } from "../stadiums";
+import { rankSeats, type Candidate } from "../planner/recommend";
 import { newDraft, readPlans, savePlan, deleteLocalPlan, readRemotePlans, saveRemotePlan,
   deleteRemotePlan, type Draft, type SavedPlan } from "../planner/storage";
-import { FoodsStep, Notice, panel, PreferencesStep, primary, SeatsStep, secondary, TravelStep, VisitStep } from "../planner/Steps";
+import { Notice, panel, PreferencesStep, primary, SeatsStep, secondary, TravelStep, VisitStep } from "../planner/Steps";
 import { PlanSummary } from "../planner/Summary";
 
-const steps = ["구장 및 방문 조건 선택", "관람 취향 선택", "맞춤 좌석 추천 및 비교", "먹거리 선택", "교통 및 주차 확인", "나의 직관 계획"] as const;
+const steps = ["구장 및 방문 조건 선택", "관람 취향 선택", "맞춤 좌석 추천 및 비교", "교통 및 주차 확인", "나의 직관 계획"] as const;
 
 export default function Planner() {
   const { data, error } = useStadiums();
@@ -76,10 +76,8 @@ function PlannerForm({ stadiums, initialStadium, token }: { stadiums: Stadium[];
   const guide = stadium?.seatGuides?.find((g) => g.key === draft.guideKey) ?? stadium?.seatGuides?.[0];
   const results = stadium ? rankSeats(stadium, guide?.key ?? "", draft.budget, draft.preferences, draft.ticketPrices, draft.partySize) : null;
   const seat = results?.allowed.find((entry) => entry.key === draft.seatKey);
-  const foods = Array.from(new Map(stadium?.foods.map((f) => [foodKey(f), f])).values())
-    .filter((food) => draft.foodKeys.includes(foodKey(food)));
   const visibleComparison = comparison.filter((id) => results?.allowed.some((entry) => entry.key === id));
-  const canAdvance = [Boolean(stadium && draft.budget), Boolean(draft.preferences.style), Boolean(seat), true, Boolean(draft.transport)][step];
+  const canAdvance = [Boolean(stadium && draft.budget), Boolean(draft.preferences.style), Boolean(seat), Boolean(draft.transport)][step];
 
   const update = (fields: Partial<Draft>) => {
     setDraft((current) => {
@@ -93,7 +91,7 @@ function PlannerForm({ stadiums, initialStadium, token }: { stadiums: Stadium[];
 
   const changeStadium = (stadiumId: string) => {
     if (stadiumId === draft.stadiumId) return;
-    update({ stadiumId, guideKey: "", seatKey: "", foodKeys: [], transport: "" });
+    update({ stadiumId, guideKey: "", seatKey: "", transport: "" });
   };
 
   const goTo = (next: number) => {
@@ -110,11 +108,6 @@ function PlannerForm({ stadiums, initialStadium, token }: { stadiums: Stadium[];
     ? visibleComparison.filter((id) => id !== entry.key)
     : [...visibleComparison, entry.key].slice(0, 3));
 
-  const toggleFood = (food: Food) => {
-    const id = foodKey(food);
-    update({ foodKeys: draft.foodKeys.includes(id) ? draft.foodKeys.filter((key) => key !== id) : [...draft.foodKeys, id] });
-  };
-
   const changeTicketPrice = (id: string, price?: number) => {
     const ticketPrices = { ...draft.ticketPrices };
     if (price === undefined) delete ticketPrices[id];
@@ -130,7 +123,7 @@ function PlannerForm({ stadiums, initialStadium, token }: { stadiums: Stadium[];
     setDraft({ ...plan.draft, stadiumId: target?.id ?? "", guideKey: key, seatKey: validSeat ? plan.draft.seatKey : "" });
     setEditingId(plan.id);
     setComparison([]);
-    goTo(!target || !plan.draft.budget ? 0 : !plan.draft.preferences.style ? 1 : !validSeat ? 2 : !plan.draft.transport ? 4 : 5);
+    goTo(!target || !plan.draft.budget ? 0 : !plan.draft.preferences.style ? 1 : !validSeat ? 2 : !plan.draft.transport ? 3 : 4);
     setStatus(target ? "저장한 계획을 불러왔어요." : "저장한 구장 정보가 바뀌었어요. 방문 구장을 다시 선택해 주세요.");
   };
 
@@ -145,7 +138,7 @@ function PlannerForm({ stadiums, initialStadium, token }: { stadiums: Stadium[];
     setBusy(true);
     setStatus("");
     try {
-      const nextDraft = { ...draft, guideKey: guide?.key ?? "", foodKeys: foods.map(foodKey) };
+      const nextDraft = { ...draft, guideKey: guide?.key ?? "" };
       const plan = token
         ? await saveRemotePlan(token, nextDraft, existing)
         : savePlan(nextDraft, existing);
@@ -230,15 +223,14 @@ function PlannerForm({ stadiums, initialStadium, token }: { stadiums: Stadium[];
       selected={seat?.key ?? ""} comparison={visibleComparison} onCompare={toggleCompare}
       onSelect={(entry) => update({ seatKey: entry.key })} preferences={draft.preferences}
       ticketPrices={draft.ticketPrices} onTicketPrice={changeTicketPrice} />}
-    {step === 3 && stadium && <FoodsStep key={stadium.id} stadium={stadium} selected={foods} onToggle={toggleFood} seat={seat} />}
-    {step === 4 && stadium && <TravelStep {...props} stadium={stadium} guide={guide} />}
-    {step === 5 && stadium && seat && <PlanSummary draft={draft} stadium={stadium} guide={guide} seat={seat} foods={foods} saving={status}
+    {step === 3 && stadium && <TravelStep {...props} stadium={stadium} guide={guide} />}
+    {step === 4 && stadium && seat && <PlanSummary draft={draft} stadium={stadium} guide={guide} seat={seat} saving={status}
       onSave={store} onEdit={() => goTo(0)} onReset={reset} accountSaved={Boolean(token)} busy={busy || loading} />}
-    {step !== 5 && status && <p role="status" className="text-sm text-stone-700">{status}</p>}
+    {step !== steps.length - 1 && status && <p role="status" className="text-sm text-stone-700">{status}</p>}
     <nav aria-label="플래너 단계 이동" className="flex items-center justify-between gap-2 border-t border-stone-200 pt-4">
       {step > 0 ? <button type="button" className={secondary} onClick={() => goTo(step - 1)}>← 이전</button> : <span />}
       {step < steps.length - 1 && <button type="button" className={primary} disabled={!canAdvance} onClick={() => goTo(step + 1)}>
-        {step === 4 ? "계획 보기 →" : "다음 →"}
+        {step === steps.length - 2 ? "계획 보기 →" : "다음 →"}
       </button>}
       {step === steps.length - 1 && <Link to="/" className={secondary}>경기장 목록으로 →</Link>}
     </nav>

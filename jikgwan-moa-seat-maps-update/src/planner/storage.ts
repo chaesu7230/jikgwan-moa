@@ -10,7 +10,6 @@ export type Draft = {
   preferences: Preferences;
   seatKey: string;
   ticketPrices: Record<string, number>;
-  foodKeys: string[];
   transport: Transport | "";
 };
 export type SavedPlan = { id: string; createdAt: string; updatedAt: string; draft: Draft };
@@ -21,7 +20,7 @@ export function newDraft(stadiumId = ""): Draft {
   return {
     stadiumId, guideKey: "", partySize: 2, budget: "", date: "",
     preferences: { style: "", side: "상관없음", avoid: [] },
-    seatKey: "", ticketPrices: {}, foodKeys: [], transport: "",
+    seatKey: "", ticketPrices: {}, transport: "",
   };
 }
 
@@ -52,7 +51,6 @@ function parsePlan(value: string, key: string): SavedPlan | null {
         const price = entry[1];
         return typeof price === "number" && Number.isSafeInteger(price) && price >= 0;
       })),
-      foodKeys: Array.isArray(d.foodKeys) ? d.foodKeys.filter((id: unknown) => typeof id === "string") : [],
       transport: d.transport === "public" || d.transport === "car" ? d.transport : "",
     };
     return { id: plan.id, createdAt: plan.createdAt, updatedAt: plan.updatedAt, draft };

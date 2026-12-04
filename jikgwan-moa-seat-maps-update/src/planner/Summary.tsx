@@ -1,41 +1,34 @@
 import { useRef, useState } from "react";
 import { Link } from "react-router";
 import { CircleCheck } from "lucide-react";
-import type { Food, SeatGuide, Stadium } from "../stadiums";
-import { budgetLabel, priceLabel, rangeLabel, styles, won, type Candidate } from "./recommend";
+import type { SeatGuide, Stadium } from "../stadiums";
+import { budgetLabel, priceLabel, rangeLabel, styles, type Candidate } from "./recommend";
 import { transportLabel, type Draft } from "./storage";
-import { foodPrice, panel, PriceText, primary, secondary, travelNotes } from "./Steps";
+import { panel, PriceText, primary, secondary, travelNotes } from "./Steps";
 
-export function PlanSummary({ draft, stadium, guide, seat, foods, saving, onSave, onEdit, onReset, accountSaved = false, busy = false }: {
-  draft: Draft; stadium: Stadium; guide?: SeatGuide; seat: Candidate; foods: Food[]; saving: string;
+export function PlanSummary({ draft, stadium, guide, seat, saving, onSave, onEdit, onReset, accountSaved = false, busy = false }: {
+  draft: Draft; stadium: Stadium; guide?: SeatGuide; seat: Candidate; saving: string;
   onSave: () => boolean | Promise<boolean>; onEdit: () => void; onReset: () => void;
   accountSaved?: boolean; busy?: boolean;
 }) {
   const savedDialog = useRef<HTMLDialogElement>(null);
   const [shared, setShared] = useState("");
   const [copyStatus, setCopyStatus] = useState("");
-  const knownFoods = foods.map(foodPrice).filter((price): price is number => price !== undefined);
-  const foodTotal = knownFoods.reduce((sum, value) => sum + value, 0);
   const seatMin = seat.price?.groupTotal?.[0] ?? (seat.price?.min ?? 0) * draft.partySize;
   const seatMax = seat.price?.groupTotal?.[1] ?? (seat.price?.max ?? 0) * draft.partySize;
   const seatTotal = seat.price ? rangeLabel(seatMin, seatMax) : "가격 확인 필요";
-  const budgetTotal = seat.price || knownFoods.length ? rangeLabel(seatMin + foodTotal, seatMax + foodTotal) : "확인된 금액 없음";
-  const unknown = [...(seat.price ? [] : [seat.zone.name]), ...foods.filter((food) => foodPrice(food) === undefined).map((food) => food.name)];
+  const budgetTotal = seat.price ? rangeLabel(seatMin, seatMax) : "확인된 금액 없음";
+  const unknown = seat.price ? [] : [seat.zone.name];
   const transport = draft.transport ? transportLabel[draft.transport] : "미선택";
   const notes = travelNotes(stadium, draft.transport);
   const location = [seat.zone.side, seat.zone.section].filter(Boolean).join(" · ");
   const why = seat.reasons.slice(0, 2).join(" ") || seat.zone.feature;
-  const foodText = (food: Food) => {
-    const price = foodPrice(food);
-    return [food.name, food.menu, food.where, price === undefined ? "가격 확인 필요" : won(price)].filter(Boolean).join(" · ");
-  };
 
   async function share() {
     const text = [
       "⚾ 나의 직관 계획",
       [stadium.name, guide?.team, draft.date, `${draft.partySize}명`].filter(Boolean).join(" · "),
       `좌석 · ${seat.zone.name} ${location} (${seat.price?.groupTotal ? `${draft.partySize}인권 총 ${seatTotal}` : seat.price ? `1인당 ${priceLabel(seat.price)}` : "가격 확인 필요"})`,
-      `먹거리 · ${foods.map(foodText).join(" / ") || "선택 없음"}`,
       `교통 · ${transport}`, ...notes,
       `확인된 금액 · ${budgetTotal}`,
       ...(unknown.length ? [`가격 확인 필요 · ${unknown.join(", ")}`] : []),
@@ -66,12 +59,7 @@ export function PlanSummary({ draft, stadium, guide, seat, foods, saving, onSave
         <p className="mt-2 text-sm">{seat.price && !seat.price.groupTotal && "1인당 "}<PriceText seat={seat} /></p>
         {draft.preferences.style && why && <p className="mt-2 text-sm leading-6 text-stone-700">{styles[draft.preferences.style].label} · {why}</p>}
       </section>
-      <section className={panel}>
-        <h3 className="font-bold text-emerald-900">먹거리</h3>
-        {foods.length ? <ul className="mt-2 list-disc space-y-2 pl-4 text-sm leading-6">{foods.map((f) => <li key={foodText(f)}>{foodText(f)}</li>)}</ul>
-          : <p className="mt-2 text-sm text-stone-600">선택한 먹거리가 없어요.</p>}
-      </section>
-      <section className={panel}>
+      <section className={`${panel} sm:col-span-2`}>
         <h3 className="font-bold text-emerald-900">교통</h3>
         <p className="mt-2 font-semibold">{transport}</p>
         {notes.length ? <ul className="mt-2 list-disc space-y-2 pl-4 text-sm leading-6">{notes.map((note, i) => <li key={i}>{note}</li>)}</ul>
@@ -82,7 +70,6 @@ export function PlanSummary({ draft, stadium, guide, seat, foods, saving, onSave
       <h3 className="font-bold text-emerald-950">예산 요약</h3>
       <dl className="mt-3 space-y-2 text-sm">
         <div className="flex flex-wrap justify-between gap-1"><dt>좌석 ({draft.partySize}명)</dt><dd className="font-semibold">{seatTotal}</dd></div>
-        <div className="flex flex-wrap justify-between gap-1"><dt>먹거리 (메뉴당 1개)</dt><dd className="font-semibold">{knownFoods.length ? won(foodTotal) : foods.length ? "가격 확인 필요" : "선택 없음"}</dd></div>
         <div className="flex flex-wrap justify-between gap-1 border-t border-emerald-200 pt-3"><dt className="font-bold">확인 가능한 항목 합계</dt><dd className="font-bold">{budgetTotal}</dd></div>
       </dl>
       {unknown.length > 0 && <p className="mt-3 text-sm leading-6">금액 미확인 · {unknown.join(", ")}</p>}

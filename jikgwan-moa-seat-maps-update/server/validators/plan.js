@@ -19,7 +19,7 @@ export function readPlanDraft(body) {
     || !["", "20000", "30000", "50000", "any"].includes(d.budget)
     || !validPlanDate(d.date)
     || !["", "public", "car"].includes(d.transport)
-    || !planTextList(d.foodKeys) || !planObject(d.ticketPrices)) return null;
+    || (d.foodKeys !== undefined && !planTextList(d.foodKeys)) || !planObject(d.ticketPrices)) return null;
 
   const p = d.preferences;
   if (!planObject(p) || !["", "cheer", "view", "comfort", "special"].includes(p.style)
@@ -33,11 +33,12 @@ export function readPlanDraft(body) {
     && Number.isSafeInteger(v) && v >= 0)) return null;
 
   // 허용된 필드만 저장하며 user_id 등 클라이언트의 추가 필드는 무시한다.
+  // foodKeys 는 먹거리 기능을 없앤 뒤로 저장하지 않는다(이전 화면이 보내도 검사만 하고 버린다).
   return {
     stadiumId: d.stadiumId, guideKey: d.guideKey, partySize: d.partySize,
     budget: d.budget, date: d.date,
     preferences: { style: p.style, side: p.side, avoid: p.avoid },
     seatKey: d.seatKey, ticketPrices: Object.fromEntries(prices),
-    foodKeys: d.foodKeys, transport: d.transport,
+    transport: d.transport,
   };
 }

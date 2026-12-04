@@ -19,6 +19,13 @@ test("추가 필드(user_id 등)는 버린다", () => {
   assert.equal("extra" in out, false);
 });
 
+test("먹거리(foodKeys)는 없어도 되고, 보내도 저장하지 않는다", () => {
+  const { foodKeys, ...withoutFoods } = draft();
+  assert.ok(readPlanDraft({ draft: withoutFoods }));
+  assert.equal("foodKeys" in readPlanDraft({ draft: { ...withoutFoods, foodKeys } }), false);
+  assert.equal(readPlanDraft({ draft: { ...withoutFoods, foodKeys: [1] } }), null);
+});
+
 test("잘못된 입력은 거절한다", () => {
   const bad = [
     { ...draft(), budget: "x" },

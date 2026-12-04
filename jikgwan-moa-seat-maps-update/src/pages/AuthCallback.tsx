@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router";
-import { useAuth } from "../auth";
+import { takeNext, useAuth } from "../auth";
 
 export default function AuthCallback() {
   const { acceptSession } = useAuth();
@@ -10,7 +10,7 @@ export default function AuthCallback() {
     const token = p.get("token");
     if (token) {
       acceptSession({ token, email: p.get("email") ?? "" });
-      navigate("/", { replace: true });
+      navigate(takeNext(), { replace: true });
     } else {
       navigate("/login?error=" + encodeURIComponent("로그인 정보를 받지 못했어요."), { replace: true });
     }

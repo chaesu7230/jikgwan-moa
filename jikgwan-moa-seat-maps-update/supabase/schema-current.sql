@@ -1,7 +1,7 @@
 
 -- ==================================================
 -- 직관모아 통합 데이터베이스 스키마
--- 기준일: 2026-11-30
+-- 기준일: 2026-12-04 (foods 테이블 삭제 반영: drop-foods.sql)
 -- PostgreSQL / Supabase
 --
 -- 현재 운영 DB의 구조를 기록하기 위한 파일이다.
@@ -40,16 +40,6 @@ CREATE TABLE public.zones (
     seat_order INTEGER
 );
 
--- 3. 경기장별 먹거리 정보
-CREATE TABLE public.foods (
-    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    stadium_id TEXT NOT NULL
-        REFERENCES public.stadiums(id) ON DELETE CASCADE,
-    name TEXT NOT NULL,
-    location TEXT,
-    note TEXT
-);
-
 -- 4. 교통 및 주차 정보
 CREATE TABLE public.transit (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -78,7 +68,6 @@ CREATE UNIQUE INDEX zones_stadium_guide_name_key
 -- 7. Row Level Security 활성화
 ALTER TABLE public.stadiums ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.zones ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.foods ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.transit ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.bookmarks ENABLE ROW LEVEL SECURITY;
 
