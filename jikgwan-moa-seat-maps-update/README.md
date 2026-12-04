@@ -44,7 +44,7 @@ npm run check   # 테스트 + 빌드
 | `test/` | 자동 테스트 |
 
 ## API
-`GET /api/health`, `GET /api/stadiums`, `GET /api/stadiums/:id`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/:provider/start|callback`,
+`GET /api/health`, `GET /api/stadiums`, `GET /api/stadiums/:id`, `POST /api/auth/signup`, `POST /api/auth/login`, `POST /api/auth/logout`, `POST /api/auth/password-reset`, `PUT /api/auth/password`, `GET /api/auth/:provider/start|callback`,
 `GET|PUT|DELETE /api/bookmarks`, `GET|POST /api/plans`, `PUT|DELETE /api/plans/:id`, `/api/admin/*`(관리자 전용) (보호된 API는 로그인 토큰 필요)
 
 ## 문서
@@ -56,5 +56,5 @@ npm run check   # 테스트 + 빌드
 - [SKILL.md](SKILL.md): AI 작업 지침
 
 ## 알려진 한계
-- 이메일 회원가입은 Supabase "Confirm email" 설정을 따른다(켜져 있으면 확인 메일의 링크를 눌러야 로그인). 구글·네이버로만 가입한 계정은 비밀번호가 없어 이메일 로그인을 쓸 수 없다
+- 이메일 회원가입은 Supabase "Confirm email" 설정을 따른다(켜져 있으면 확인 메일의 링크를 눌러야 로그인). 구글로만 가입한 계정은 "비밀번호를 잊었어요"로 비밀번호를 만들면 이메일 로그인도 쓸 수 있다. 네이버 계정은 내부용 이메일을 써서 메일을 받을 수 없다
 - 좌석 가격·시야는 확인된 범위만 표시하며 예시는 화면에 표기

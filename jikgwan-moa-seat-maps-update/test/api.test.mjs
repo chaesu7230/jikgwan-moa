@@ -46,6 +46,12 @@ test("이메일 회원가입은 입력을 검증하고, DB 설정이 없으면 5
   assert.equal((await call("POST", "/api/auth/signup", { email: "a@b.co", password: "12345678" })).status, 503);
 });
 
+test("비밀번호 재설정은 입력을 검증하고, 새 비밀번호 저장은 로그인이 필요하다", async () => {
+  assert.equal((await call("POST", "/api/auth/password-reset", { email: "nope" })).status, 400);
+  assert.equal((await call("POST", "/api/auth/password-reset", { email: "a@b.co" })).status, 503);
+  assert.equal((await call("PUT", "/api/auth/password", { password: "12345678" })).status, 401);
+});
+
 test("보호된 API는 토큰 없이 401", async () => {
   for (const [m, p] of [["GET", "/api/bookmarks"], ["PUT", "/api/bookmarks/jamsil"], ["DELETE", "/api/bookmarks/jamsil"],
     ["GET", "/api/plans"], ["POST", "/api/plans"], ["PUT", "/api/plans/x"], ["DELETE", "/api/plans/x"]]) {

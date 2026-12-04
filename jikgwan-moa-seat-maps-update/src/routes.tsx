@@ -4,6 +4,7 @@ import App from "./App";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import AuthCallback from "./pages/AuthCallback";
+import ResetPassword from "./pages/ResetPassword";
 import About from "./pages/About";
 import Stadium from "./pages/Stadium";
 import Planner from "./pages/Planner";
@@ -17,6 +18,7 @@ export const routes: RouteObject[] = [
       { index: true, element: <Home /> },
       { path: "/login", element: <Login /> },
       { path: "/auth/callback", element: <AuthCallback /> },
+      { path: "/reset-password", element: <ResetPassword /> },
       { path: "/about", element: <About /> },
       { path: "/stadium/:id", element: <Stadium /> },
       { path: "/planner", element: <Planner /> },

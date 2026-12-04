@@ -1,11 +1,24 @@
-import { newAuthClient } from "../config/supabase.js";
+import { supabase, newAuthClient } from "../config/supabase.js";
+
+export function parseEmail(body) {
+  const email = String(body?.email ?? "").trim().toLowerCase();
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "이메일 형식이 올바르지 않아요." };
+  return { email };
+}
+
+export function parsePassword(body) {
+  const password = String(body?.password ?? "");
+  if (password.length < 8) return { error: "비밀번호는 8자 이상이어야 해요." };
+  if (password.length > 72) return { error: "비밀번호는 72자 이하로 만들어 주세요." };
+  return { password };
+}
 
 export function parseCredentials(body) {
-  const email = String(body?.email ?? "").trim().toLowerCase();
-  const password = String(body?.password ?? "");
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "이메일 형식이 올바르지 않아요." };
-  if (password.length < 8) return { error: "비밀번호는 8자 이상이어야 해요." };
-  return { email, password };
+  const e = parseEmail(body);
+  if (e.error) return e;
+  const p = parsePassword(body);
+  if (p.error) return p;
+  return { email: e.email, password: p.password };
 }
 
 // 로그인 토큰 발급. 실패하면 { error: "unconfirmed" | "invalid" }.
@@ -24,4 +37,20 @@ export async function registerUser(email, password, redirectTo) {
   if (error) return { error };
   if (data.session) return { token: data.session.access_token, email: data.user.email };
   return { pending: true };
+}
+
+// 비밀번호 재설정 메일. 가입하지 않은 이메일이어도 오류를 내지 않는다(가입 여부를 숨긴다).
+export async function sendResetMail(email, redirectTo) {
+  const { error } = await newAuthClient().auth.resetPasswordForEmail(email, { redirectTo });
+  return error ? { error } : {};
+}
+
+// 새 비밀번호를 저장하고 새 로그인 토큰을 준다. 다른 기기의 로그인은 모두 끊는다.
+export async function changePassword(user, password) {
+  const { error } = await supabase.auth.admin.updateUserById(user.id, { password });
+  if (error) return { error };
+  const session = await issueToken(user.email, password);
+  if (session.error) return { error: { code: session.error } };
+  await supabase.auth.admin.signOut(session.token, "others");
+  return session;
 }
