@@ -26,7 +26,7 @@ export default function Home() {
           {notice && <p role="status" className="mt-4 rounded-lg bg-white/15 px-3 py-2 text-sm text-emerald-50">{notice}</p>}
           <h1 className="mt-3 text-3xl font-bold leading-tight tracking-tight sm:text-5xl">야구 직관의 모든 정보,<br />한곳에 모아!</h1>
           <p className="mt-4 max-w-2xl leading-7 text-emerald-100">좌석 시야부터 교통·주차까지. 처음 가는 야구장도 여러 사이트를 뒤지지 않고 준비해요.</p>
-          <Link to="/planner" className="mt-6 inline-flex min-h-12 items-center rounded-full bg-amber-300 px-6 py-3 text-base font-bold text-emerald-950 shadow-lg shadow-emerald-950/30 hover:bg-amber-200">나만의 직관 플래너 시작 →</Link>
+          <Link to="/planner" className="mt-6 inline-flex min-h-12 items-center rounded-full bg-white px-6 py-3 text-base font-bold text-emerald-950 shadow-lg shadow-emerald-950/30 hover:bg-emerald-50">나만의 직관 플래너 시작 →</Link>
         </div>
       </header>
       <section className="relative mx-auto -mt-8 max-w-screen-2xl px-5 pb-16 lg:px-8">
