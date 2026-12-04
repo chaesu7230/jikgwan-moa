@@ -10,22 +10,19 @@ export default function HeroArt() {
     <div aria-hidden className="pointer-events-none absolute inset-0">
       <svg className="h-full w-full" viewBox="0 0 1440 520" preserveAspectRatio="xMaxYMid slice">
         <defs>
-          {/* 크레파스 질감: 종이 결(고운 알갱이) × 비스듬한 칠 자국(굵은 띠)으로 빈틈을 내서 바탕 종이가 비쳐 보이게 한다 */}
+          {/* 크레파스 질감: 종이 결(고운 알갱이)만큼 빈틈을 내서 바탕 종이가 비쳐 보이게 한다 */}
           <filter id="crayon" x="-10%" y="-10%" width="120%" height="120%" colorInterpolationFilters="sRGB">
             <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="3" result="warp" />
             <feDisplacementMap in="SourceGraphic" in2="warp" scale="6" xChannelSelector="R" yChannelSelector="G" result="rough" />
-            <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="11" result="grain" />
-            <feTurbulence type="fractalNoise" baseFrequency="0.0035 0.045" numOctaves="3" seed="5" result="bands" />
-            <feComposite in="grain" in2="bands" operator="arithmetic" k1="0" k2="1.4" k3="0.8" k4="-0.6" result="mix" />
-            <feComponentTransfer in="mix" result="mask">
-              <feFuncA type="linear" slope="9" intercept="-3.2" />
+            <feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="2" seed="11" result="grain" />
+            <feComponentTransfer in="grain" result="mask">
+              <feFuncA type="linear" slope="12" intercept="-3.9" />
             </feComponentTransfer>
             <feComposite in="rough" in2="mask" operator="in" />
           </filter>
         </defs>
         <rect width="1440" height="520" fill={c.paper} />
-        {/* 칠 자국이 비스듬하도록 필터를 기울이고, 그림은 반대로 돌려 제자리에 둔다 */}
-        <g transform="rotate(-18 720 260)" filter="url(#crayon)"><g transform="rotate(18 720 260)"><Field /></g></g>
+        <g filter="url(#crayon)"><Field /></g>
       </svg>
       {/* 흰 글자가 잘 읽히도록 왼쪽(모바일은 전체)을 어둡게 */}
       <div className="absolute inset-0 bg-green-950/45 sm:bg-transparent" />
