@@ -22,7 +22,9 @@ npm test        # 자동 테스트 (Supabase 키 불필요)
 npm run build   # 타입 검사와 빌드
 npm run check   # 테스트 + 빌드
 ```
-서버 환경 변수: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_EMAILS`(관리자 이메일, 쉼표 구분) 등은 Vercel/로컬 환경에만 두고 저장소에 올리지 않습니다.
+서버 환경 변수: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_EMAILS`(관리자 이메일, 쉼표 구분), `KAKAO_REST_API_KEY`(주변 역·주차장 검색) 등은 Vercel/로컬 환경에만 두고 저장소에 올리지 않습니다.
+
+지도 표시: `VITE_KAKAO_JS_KEY`(카카오 JavaScript 키, 브라우저에 노출되는 키라 카카오 개발자 콘솔에 등록한 도메인에서만 동작)를 Vercel 환경 변수에 넣고 다시 배포합니다. 두 키가 없으면 지도·주변 목록 없이 기존 교통 안내만 보입니다.
 
 ## 구조
 | 경로 | 역할 |
@@ -44,7 +46,7 @@ npm run check   # 테스트 + 빌드
 | `test/` | 자동 테스트 |
 
 ## API
-`GET /api/health`, `GET /api/stadiums`, `GET /api/stadiums/:id`, `POST /api/auth/signup`, `POST /api/auth/login`, `POST /api/auth/logout`, `POST /api/auth/password-reset`, `PUT /api/auth/password`, `GET /api/auth/:provider/start|callback`,
+`GET /api/health`, `GET /api/stadiums`, `GET /api/stadiums/:id`, `GET /api/stadiums/:id/nearby`, `POST /api/auth/signup`, `POST /api/auth/login`, `POST /api/auth/logout`, `POST /api/auth/password-reset`, `PUT /api/auth/password`, `GET /api/auth/:provider/start|callback`,
 `GET|PUT|DELETE /api/bookmarks`, `GET|POST /api/plans`, `PUT|DELETE /api/plans/:id`, `/api/admin/*`(관리자 전용) (보호된 API는 로그인 토큰 필요)
 
 ## 문서

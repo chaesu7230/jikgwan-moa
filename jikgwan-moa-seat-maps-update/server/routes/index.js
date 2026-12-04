@@ -11,6 +11,7 @@ const router = Router();
 
 router.get("/stadiums", stadium.list);
 router.get("/stadiums/:id", stadium.detail);
+router.get("/stadiums/:id/nearby", stadium.nearby);
 router.get("/health", stadium.health);
 
 router.post("/auth/signup", auth.signup);

@@ -1,6 +1,7 @@
 // Supabase 키 없이 실행한다: 예비 JSON 데이터와 입력 검증, 인증 차단을 확인한다.
 delete process.env.SUPABASE_URL;
 delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+delete process.env.KAKAO_REST_API_KEY;
 import test, { before, after } from "node:test";
 import assert from "node:assert/strict";
 
@@ -33,6 +34,10 @@ test("GET /api/stadiums/:id: 상세와 없는 구장", async () => {
   assert.equal(ok.status, 200);
   assert.equal((await ok.json()).id, "suwon");
   assert.equal((await call("GET", "/api/stadiums/nowhere")).status, 404);
+});
+
+test("주변 장소 API: 카카오 키가 없으면 503", async () => {
+  assert.equal((await call("GET", "/api/stadiums/jamsil/nearby")).status, 503);
 });
 
 test("로그인 입력 검증", async () => {
