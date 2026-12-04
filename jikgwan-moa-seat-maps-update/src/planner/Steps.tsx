@@ -132,7 +132,8 @@ export function PriceText({ seat }: { seat: Candidate }) {
   const { price, tariff } = seat;
   const groups = Object.entries(tariff?.groups ?? {});
   return <>
-    {groups.map(([people, [min, max]]) => <span className="block font-semibold" key={people}>{people}인권 총 {rangeLabel(min, max)}</span>)}
+    {/* 인원권 좌석은 관람 인원과 맞는 권종이 있으면 1인 환산 금액만, 없으면 판매 권종(총액)을 보여 준다. */}
+    {!price && groups.map(([people, [min, max]]) => <span className="block font-semibold" key={people}>{people}인권 총 {rangeLabel(min, max)}</span>)}
     {price && <span className="font-semibold">{price.groupTotal && "1인 환산 "}{priceLabel(price)}</span>}
     {!price && tariff?.published && <span className="font-semibold">요금표 금액 · {rangeLabel(...tariff.published)}</span>}
     {!price && groups.length === 0 && !tariff?.published && !tariff?.note && <span className="font-semibold">가격 확인 필요</span>}
