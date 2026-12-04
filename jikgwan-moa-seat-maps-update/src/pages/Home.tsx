@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import HeroArt from "../components/HeroArt";
 import { StadiumCard } from "../components/Cards";
 import BookmarkButton from "../components/BookmarkButton";
 import { useAuth } from "../auth";
@@ -10,8 +11,9 @@ export default function Home() {
   const saved = stadiums?.filter((s) => bookmarks.includes(s.id)) ?? [];
   return (
     <main className="min-h-screen bg-stone-50 text-stone-900" style={{ wordBreak: "keep-all" }}>
-      <header className="bg-emerald-900 pb-14 pt-10 text-white">
-        <div className="mx-auto max-w-screen-2xl px-5 lg:px-8">
+      <header className="relative overflow-hidden bg-green-700 pb-14 pt-10 text-white">
+        <HeroArt />
+        <div className="relative mx-auto max-w-screen-2xl px-5 lg:px-8">
           <div className="flex items-center justify-between text-sm">
             <p className="text-emerald-200">⚾ 직관모아</p>
             {session ? (
@@ -27,7 +29,16 @@ export default function Home() {
           <Link to="/planner" className="mt-5 inline-flex min-h-11 items-center rounded-full bg-white px-4 py-2 text-sm font-bold text-emerald-950 hover:bg-emerald-50">나만의 직관 플래너 시작 →</Link>
         </div>
       </header>
-      <section className="mx-auto -mt-8 max-w-screen-2xl px-5 pb-16 lg:px-8">
+      <section className="relative mx-auto -mt-8 max-w-screen-2xl px-5 pb-16 lg:px-8">
+        <ol className="mb-6 grid gap-3 text-sm sm:grid-cols-3" aria-label="이용 순서">
+          {[["1", "경기장 선택", "방문할 구장을 골라요"], ["2", "탭으로 탐색", "시야·교통·주차를 확인해요"], ["3", "계획 체크", "준비물을 체크리스트로 정리해요"]].map(([n, t, d]) => (
+            <li key={n} className="rounded-xl bg-white p-4 shadow-md ring-1 ring-stone-200">
+              <span className="text-emerald-800 font-bold">STEP {n}</span>
+              <p className="mt-1 font-semibold">{t}</p>
+              <p className="text-stone-600">{d}</p>
+            </li>
+          ))}
+        </ol>
         <h2 className="sr-only">경기장 선택</h2>
         {session && (
           <div className="mb-6 rounded-2xl bg-white p-4 ring-1 ring-stone-200">
@@ -55,15 +66,6 @@ export default function Home() {
             </div>
           ))}
         </div>
-        <ol className="mt-12 grid gap-3 text-sm sm:grid-cols-3">
-          {[["1", "경기장 선택", "방문할 구장을 골라요"], ["2", "탭으로 탐색", "시야·교통·주차를 확인해요"], ["3", "계획 체크", "준비물을 체크리스트로 정리해요"]].map(([n, t, d]) => (
-            <li key={n} className="rounded-xl bg-white p-4 ring-1 ring-stone-200">
-              <span className="text-emerald-800 font-bold">STEP {n}</span>
-              <p className="mt-1 font-semibold">{t}</p>
-              <p className="text-stone-600">{d}</p>
-            </li>
-          ))}
-        </ol>
       </section>
     </main>
   );
