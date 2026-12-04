@@ -90,7 +90,7 @@ export default function About() {
         <Section n="01 문제" title="누구의 어떤 불편인가요?">
           <p className="leading-7">
             처음 가는 야구장을 준비하는 팬은 좌석 시야는
-            커뮤니티, 먹거리는 SNS, 교통은 지도 앱으로
+            커뮤니티, 교통은 지도 앱, 주차는 블로그로
             <b> 여러 곳을 오가며 </b>
             검색해야 해요. 특히 자신의 관람 취향과 예산에
             맞는 좌석을 선택하고 직관 일정을 계획하는 데
@@ -100,7 +100,7 @@ export default function About() {
           <p className="mt-3 rounded-xl bg-white p-4 text-sm leading-6 ring-1 ring-stone-200">
             페르소나(가상) · 김민지(23, 대학생):
             원정 직관을 위해 처음 다른 지역 구장을 방문하려
-            해요. 좌석 시야·먹거리·교통을 미리 알고 싶지만
+            해요. 좌석 시야·교통·주차를 미리 알고 싶지만
             정보가 흩어져 있고, 자신의 예산에 적합한 좌석을
             선택하기 어려워요.
           </p>
@@ -163,8 +163,9 @@ export default function About() {
             초기 MVP는 잠실야구장과 고척스카이돔을
             중심으로 구성했으며, 현재는 KBO 주요 경기장
             9곳의 정보를 제공하도록 확장했어요.
-            회원 기능, 북마크, 맞춤 좌석 추천 및
-            5단계 직관 플래너도 추가했어요.
+            회원 기능, 북마크, 맞춤 좌석 추천,
+            5단계 직관 플래너, 카카오 지도 기반 주변
+            역·주차장 안내와 관리자 페이지도 추가했어요.
           </p>
 
           <Link
@@ -195,8 +196,13 @@ export default function About() {
               ],
               [
                 "Authentication",
-                "Supabase Auth · JWT",
+                "Supabase Auth · JWT · Google·Naver OAuth",
                 "회원 인증 및 사용자별 데이터 접근 제어",
+              ],
+              [
+                "External API",
+                "카카오 지도 · 카카오 로컬",
+                "경기장 주변 지하철역·주차장 검색과 지도 표시",
               ],
               [
                 "Deployment",
@@ -223,7 +229,7 @@ export default function About() {
             <b>데이터 처리 흐름</b>
             <p className="mt-1">
               사용자 → React → REST API → Express →
-              Supabase → JSON 응답 → 화면 갱신
+              Supabase·카카오 API → JSON 응답 → 화면 갱신
             </p>
           </div>
 
@@ -231,9 +237,10 @@ export default function About() {
             경기장 정보는 서버 API를 통해 조회하며,
             데이터베이스 조회에 실패할 경우 예비 JSON
             데이터를 사용해 정보 조회를 지원해요.
-            북마크는 데이터베이스에 저장하고, 직관 계획과
-            체크리스트는 현재 브라우저의 localStorage에
-            저장해요.
+            북마크는 데이터베이스에 저장해요. 직관 계획은
+            로그인하면 계정별 데이터베이스에, 로그인하지
+            않으면 브라우저에 저장하고, 준비 체크리스트는
+            브라우저에 저장해요.
           </p>
         </Section>
 
@@ -286,10 +293,10 @@ export default function About() {
           </p>
 
           <p className="mt-3 text-sm leading-7">
-            <b>향후 개선 방향:</b> 직관 계획의 계정별
-            데이터베이스 저장, 경기장 정보 관리 기능,
-            자동화 테스트 및 서비스 품질 검증을 강화할
-            예정이에요.
+            <b>향후 개선 방향:</b> 로그인 전에 저장한
+            계획을 계정으로 옮기는 기능, 로그인·인증
+            보안 강화, 사용자 테스트를 통한 서비스 품질
+            검증을 진행할 예정이에요.
           </p>
 
           <div className="mt-4 rounded-xl bg-white p-4 ring-1 ring-stone-200">
