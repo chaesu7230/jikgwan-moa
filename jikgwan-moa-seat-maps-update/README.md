@@ -1,14 +1,15 @@
 # 직관모아
 
-야구 관람객이 KBO 9개 구장의 좌석 시야, 먹거리, 교통·주차 정보를 한곳에서 보고 맞춤형 직관 계획을 세울 수 있는 웹서비스입니다.
+야구 관람객이 KBO 9개 구장의 좌석 시야, 교통·주차 정보를 한곳에서 보고 맞춤형 직관 계획을 세울 수 있는 웹서비스입니다.
 
 운영 사이트: https://jikgwan-moa.vercel.app
 
 ## 주요 기능
-- 구장 9곳 상세 정보, 좌석 배치도, 먹거리, 교통·주차
+- 구장 9곳 상세 정보, 좌석 배치도, 교통·주차
 - 구글·네이버 소셜 로그인, 구장 북마크
-- 규칙·가중치 기반 좌석 추천과 6단계 직관 플래너
-- 직관 계획 저장·수정·삭제 (로그인 사용자별 DB 저장)
+- 규칙·가중치 기반 좌석 추천과 5단계 직관 플래너
+- 직관 계획 저장·수정·삭제 (로그인하면 계정별 DB, 아니면 브라우저에 저장)
+- 관리자 페이지 `/admin` (회원·통계, 경기장·좌석 구역·좌석 가격·교통/주차 수정)
 
 ## 기술 스택
 React · TypeScript · Vite · Tailwind CSS / Node.js · Express / Supabase(PostgreSQL, Auth) / GitHub Actions · Vercel
@@ -19,6 +20,7 @@ npm ci
 npm run dev     # 개발 서버
 npm test        # 자동 테스트 (Supabase 키 불필요)
 npm run build   # 타입 검사와 빌드
+npm run check   # 테스트 + 빌드
 ```
 서버 환경 변수: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_EMAILS`(관리자 이메일, 쉼표 구분) 등은 Vercel/로컬 환경에만 두고 저장소에 올리지 않습니다.
 
@@ -33,16 +35,17 @@ npm run build   # 타입 검사와 빌드
 | `server/controllers/` | 요청·응답 처리 |
 | `server/models/` | Supabase 데이터 접근 |
 | `server/services/` | 인증·OAuth 로직 |
-| `server/middleware/` | 로그인 확인 |
+| `server/middleware/` | 로그인·관리자 권한 확인 |
 | `server/config/`, `utils/`, `validators/` | 설정, 공통 응답, 입력 검증 |
 | `api/index.js` | Vercel 서버리스 진입점 |
 | `public/data/` | 구장·좌석 예비 데이터와 배치도 이미지 |
-| `supabase/` | DB 스키마 기록 |
+| `supabase/` | DB 스키마 기록과 변경 SQL |
+| `scripts/` | 개발 서버 실행, 좌석·가격 이전 SQL 생성 |
 | `test/` | 자동 테스트 |
 
 ## API
 `GET /api/health`, `GET /api/stadiums`, `GET /api/stadiums/:id`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/:provider/start|callback`,
-`GET|PUT|DELETE /api/bookmarks`, `GET|POST /api/plans`, `PUT|DELETE /api/plans/:id` (보호된 API는 로그인 토큰 필요)
+`GET|PUT|DELETE /api/bookmarks`, `GET|POST /api/plans`, `PUT|DELETE /api/plans/:id`, `/api/admin/*`(관리자 전용) (보호된 API는 로그인 토큰 필요)
 
 ## 문서
 - [AGENTS.md](AGENTS.md): 개발 지침
@@ -54,5 +57,4 @@ npm run build   # 타입 검사와 빌드
 
 ## 알려진 한계
 - 이메일 회원가입은 비활성화(구글·네이버만 사용)
-- 관리자 기능 보류, 서버 코드 구조 개선 예정
 - 좌석 가격·시야는 확인된 범위만 표시하며 예시는 화면에 표기
