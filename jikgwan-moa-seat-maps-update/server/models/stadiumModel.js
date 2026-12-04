@@ -37,8 +37,10 @@ function getSeating(id, savedGuides, savedZones = []) {
     zones: seatGuides.flatMap((guide) => zones
       .filter((zone) => zone.guide_key === guide.key)
       .sort((a, b) => a.seat_order - b.seat_order)
-      .map(({ name, section, side, feature, recommendation, tip, link }) => ({
+      .map(({ name, section, side, feature, recommendation, tip, link, ...rest }) => ({
         guideKey: guide.key, name, section, side, feature, recommendation, tip, link,
+        // price 칸(seat-prices.sql)이 생긴 뒤에만 내보낸다. 그전에는 화면이 앱의 요금표를 쓴다.
+        ...(Object.hasOwn(rest, "price") && { price: rest.price }),
       }))),
   };
 }

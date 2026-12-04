@@ -15,6 +15,7 @@ function dbError(res, error, message) {
   if (error?.code === "23505") return fail(res, 409, "같은 좌석 안내에 이름이 같은 구역이 이미 있어요.");
   if (error?.code === "23503") return fail(res, 404, "경기장을 찾을 수 없어요.");
   if (error?.code === "23514" || error?.code === "22P02") return fail(res, 400, "입력값이 올바르지 않아요.");
+  if (error?.code === "42703" || error?.code === "PGRST204") return fail(res, 409, "DB에 좌석 가격 칸이 아직 없어요. supabase/seat-prices.sql 을 먼저 실행해 주세요.");
   return fail(res, 500, message);
 }
 
@@ -26,14 +27,16 @@ export async function listStadiums(_req, res) {
 
 export async function stadiumDetail(req, res) {
   if (!stadiumId.test(req.params.id)) return fail(res, 400, "경기장 ID가 올바르지 않아요.");
+  let prices;
   const [s, z, t] = await Promise.all([
     admin.getStadium(req.params.id), admin.listZones(req.params.id), admin.listTransit(req.params.id),
+    admin.hasPriceColumn().then((value) => { prices = value; }, () => { prices = false; }),
   ]);
   const error = s.error ?? z.error ?? t.error;
   if (error) return dbError(res, error, "경기장 정보를 불러오지 못했어요.");
   if (!s.data) return fail(res, 404, "경기장을 찾을 수 없어요.");
   const { seat_guides: _, ...stadium } = s.data;
-  res.json({ stadium, guides: admin.guidesOf(s.data), zones: z.data, transit: t.data });
+  res.json({ stadium, guides: admin.guidesOf(s.data), zones: z.data, transit: t.data, pricesEnabled: prices });
 }
 
 export async function updateStadium(req, res) {
@@ -62,7 +65,7 @@ async function checkGuide(res, id, guideKey) {
 export async function createZone(req, res) {
   if (!stadiumId.test(req.params.id)) return fail(res, 400, "경기장 ID가 올바르지 않아요.");
   const fields = readZone(req.body);
-  if (!fields) return fail(res, 400, "좌석 구역 정보가 올바르지 않아요. 좌석 안내와 구역 이름은 꼭 적어 주세요.");
+  if (!fields) return fail(res, 400, "좌석 구역 정보가 올바르지 않아요. 좌석 안내와 구역 이름을 적고, 가격을 넣었다면 출처·기준·시즌도 적어 주세요.");
   if (!(await checkGuide(res, req.params.id, fields.guide_key))) return;
   const { data, error } = await admin.createZone(req.params.id, fields);
   if (error) return dbError(res, error, "좌석 구역을 추가하지 못했어요.");
@@ -72,7 +75,7 @@ export async function createZone(req, res) {
 export async function updateZone(req, res) {
   if (!rowId.test(req.params.zoneId)) return fail(res, 400, "좌석 구역 ID가 올바르지 않아요.");
   const fields = readZone(req.body, true);
-  if (!fields) return fail(res, 400, "좌석 구역 정보가 올바르지 않아요.");
+  if (!fields) return fail(res, 400, "좌석 구역 정보가 올바르지 않아요. 가격을 넣었다면 출처·기준·시즌도 적어 주세요.");
   const current = await admin.getZone(req.params.zoneId);
   if (current.error) return dbError(res, current.error, "좌석 구역을 불러오지 못했어요.");
   if (!current.data) return fail(res, 404, "좌석 구역을 찾을 수 없어요.");

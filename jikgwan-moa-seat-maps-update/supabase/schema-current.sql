@@ -1,7 +1,7 @@
 
 -- ==================================================
 -- 직관모아 통합 데이터베이스 스키마
--- 기준일: 2026-12-04 (foods 테이블 삭제 반영: drop-foods.sql)
+-- 기준일: 2026-12-04 (foods 테이블 삭제: drop-foods.sql, zones.price 추가: seat-prices.sql)
 -- PostgreSQL / Supabase
 --
 -- 현재 운영 DB의 구조를 기록하기 위한 파일이다.
@@ -37,7 +37,11 @@ CREATE TABLE public.zones (
     guide_key TEXT,
     section TEXT,
     recommendation TEXT,
-    seat_order INTEGER
+    seat_order INTEGER,
+    -- 좌석 요금(JSON): individual [최소,최대], groups {인원: [최소,최대]}, published [최소,최대],
+    -- note, limited, source(출처 URL), basis(요금 기준), season. NULL 이면 "가격 확인 필요".
+    price JSONB,
+    CONSTRAINT zones_price_object CHECK (price IS NULL OR jsonb_typeof(price) = 'object')
 );
 
 -- 4. 교통 및 주차 정보

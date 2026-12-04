@@ -172,6 +172,40 @@ const supplements: Record<string, Record<string, Supplement>> = {
   },
 };
 
+// 앱에 포함된 요금표(예비 데이터). DB 의 zones.price 가 있으면 그쪽을 쓴다.
+// scripts/price-migration.mjs 가 이 목록으로 supabase/seat-prices.sql 을 만든다.
+export function bundledTariffs() {
+  const keys = new Set([...Object.keys(rates), ...Object.keys(supplements)]);
+  return [...keys].flatMap((guideKey) => {
+    const names = new Set([...Object.keys(rates[guideKey]?.seats ?? {}), ...Object.keys(supplements[guideKey] ?? {})]);
+    return [...names].map((name) => ({ guideKey, name, tariff: seatTariff(guideKey, name)! }));
+  });
+}
+
+const amounts = (value: unknown): Amounts | undefined => Array.isArray(value) && value.length === 2
+  && value.every((n) => Number.isSafeInteger(n) && n >= 0) && value[0] <= value[1] ? [value[0], value[1]] : undefined;
+
+// API 로 받은 zones.price(JSON)를 화면에서 쓸 요금으로 바꾼다. 형식이 틀린 값은 버린다.
+export function readTariff(value: unknown): SeatTariff | undefined {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return;
+  const v = value as Record<string, unknown>;
+  if (typeof v.source !== "string" || typeof v.basis !== "string" || !Number.isSafeInteger(v.season)) return;
+  const groups = v.groups && typeof v.groups === "object" && !Array.isArray(v.groups)
+    ? Object.fromEntries(Object.entries(v.groups).flatMap(([people, pair]) => {
+        const total = amounts(pair);
+        return /^[1-9]\d?$/.test(people) && total ? [[Number(people), total]] : [];
+      }))
+    : undefined;
+  return {
+    source: v.source, basis: v.basis, season: v.season as number,
+    ...(amounts(v.individual) && { individual: amounts(v.individual) }),
+    ...(groups && Object.keys(groups).length && { groups }),
+    ...(amounts(v.published) && { published: amounts(v.published) }),
+    ...(typeof v.note === "string" && v.note && { note: v.note }),
+    ...(v.limited === true && { limited: true }),
+  };
+}
+
 export function seatTariff(guideKey: string, name: string): SeatTariff | undefined {
   const table = rates[guideKey];
   const extra = supplements[guideKey]?.[name];
