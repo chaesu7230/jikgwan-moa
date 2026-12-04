@@ -1,10 +1,20 @@
-import { Outlet, ScrollRestoration } from "react-router";
+import { useEffect } from "react";
+import { Outlet, ScrollRestoration, useLocation, useNavigate } from "react-router";
 import { useRevealFallback } from "./lib/reveal";
 import { AuthProvider } from "./auth";
 
 export default function App() {
   // IntersectionObserver fallback for .reveal when the browser has no scroll-driven animations.
   useRevealFallback();
+  // Supabase 메일 링크(가입 확인·비밀번호 재설정)는 돌아올 주소가 허용 목록에 없으면 Site URL(홈)로 온다.
+  // 그때도 주소 뒤(#)의 로그인 정보를 놓치지 않도록 /auth/callback 으로 넘긴다.
+  const navigate = useNavigate();
+  const { pathname, hash } = useLocation();
+  useEffect(() => {
+    if (pathname !== "/auth/callback" && /(^#|&)(access_token|error_code)=/.test(hash)) {
+      navigate(`/auth/callback${hash}`, { replace: true });
+    }
+  }, [pathname, hash, navigate]);
   return (
     <AuthProvider>
       <a
