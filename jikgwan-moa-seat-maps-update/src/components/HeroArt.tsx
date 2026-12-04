@@ -14,9 +14,13 @@ export default function HeroArt() {
           <filter id="crayon" x="-10%" y="-10%" width="120%" height="120%" colorInterpolationFilters="sRGB">
             <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="3" result="warp" />
             <feDisplacementMap in="SourceGraphic" in2="warp" scale="6" xChannelSelector="R" yChannelSelector="G" result="rough" />
-            <feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="2" seed="11" result="grain" />
-            <feComponentTransfer in="grain" result="mask">
-              <feFuncA type="linear" slope="12" intercept="-3.9" />
+            <feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="2" seed="11" result="grain" />
+            <feComponentTransfer in="grain" result="holes">
+              <feFuncA type="linear" slope="12" intercept="-3.6" />
+            </feComponentTransfer>
+            {/* 빈틈을 완전히 비우지 않고 살짝만 비치게 */}
+            <feComponentTransfer in="holes" result="mask">
+              <feFuncA type="linear" slope="0.45" intercept="0.55" />
             </feComponentTransfer>
             <feComposite in="rough" in2="mask" operator="in" />
           </filter>
