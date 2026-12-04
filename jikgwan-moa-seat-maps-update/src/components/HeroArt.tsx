@@ -1,101 +1,74 @@
-// 홈 상단 배경 그림. 저작권 걱정이 없도록 사진 대신 직접 그린 SVG 를 쓴다.
-export type HeroVariant = "aerial" | "behind" | "grass";
+// 홈 상단 배경: 하늘에서 내려다본 야구장 일러스트. 사진 대신 직접 그린 SVG 라 저작권 걱정이 없다.
+const c = {
+  grass: "#5fb14a", grassDark: "#4fa03c", line: "#2e6b24",
+  dirt: "#d9844a", dirtDark: "#b9673a", dirtLight: "#e9a06a",
+};
 
-const grass = { light: "#5fae45", dark: "#4c9a37" };
-const dirt = { base: "#c8743f", dark: "#ad5f30" };
-
-export default function HeroArt({ variant }: { variant: HeroVariant }) {
+export default function HeroArt() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0">
       <svg className="h-full w-full" viewBox="0 0 1440 520" preserveAspectRatio="xMaxYMid slice">
-        {variant === "aerial" && <Aerial />}
-        {variant === "behind" && <Behind />}
-        {variant === "grass" && <GrassLine />}
+        <Field />
       </svg>
       {/* 흰 글자가 잘 읽히도록 왼쪽(모바일은 전체)을 어둡게 */}
       <div className="absolute inset-0 bg-green-950/45 sm:bg-transparent" />
-      <div className="absolute inset-0 bg-gradient-to-r from-green-950/85 via-green-950/45 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-r from-green-950/85 via-green-950/40 to-transparent" />
     </div>
   );
 }
 
-// 잔디 깎은 체크 무늬
-function Mowing({ size = 80 }) {
-  return <>
-    <rect width="1440" height="520" fill={grass.dark} />
-    {Array.from({ length: 30 }, (_, i) => i % 2 === 0 && (
-      <rect key={`a${i}`} x={i * size - 600} y="-400" width={size} height="1400" fill={grass.light} opacity="0.7" transform="rotate(45 720 260)" />
-    ))}
-    {Array.from({ length: 30 }, (_, i) => i % 2 === 0 && (
-      <rect key={`b${i}`} x={i * size - 600} y="-400" width={size} height="1400" fill={grass.light} opacity="0.35" transform="rotate(-45 720 260)" />
-    ))}
-  </>;
+const hx = 1100, hy = 400; // 홈플레이트
+const first = [1260, 240], second = [hx, 80], third = [940, 240], mound = [hx, 240];
+
+function Player({ x, y, color = "#f9fafb" }: { x: number; y: number; color?: string }) {
+  return <g>
+    <ellipse cx={x + 4} cy={y + 12} rx="9" ry="4" fill="#000" opacity="0.18" />
+    <circle cx={x} cy={y} r="8" fill={color} stroke={c.line} strokeWidth="2" />
+    <circle cx={x} cy={y - 2} r="4" fill="#1f2937" />
+  </g>;
 }
 
 function Base({ x, y }: { x: number; y: number }) {
-  return <rect x={x - 9} y={y - 9} width="18" height="18" fill="#fff" transform={`rotate(45 ${x} ${y})`} />;
+  return <rect x={x - 10} y={y - 10} width="20" height="20" rx="2" fill="#fff" stroke={c.line} strokeWidth="2.5" transform={`rotate(45 ${x} ${y})`} />;
 }
 
-// 위에서 내려다본 내야 (참고 사진 1)
-function Aerial() {
-  const hx = 1100, hy = 470;
+function Field() {
+  // 잔디를 깎은 굵은 줄무늬(일러스트처럼 두 가지 색만)
+  const stripes = Array.from({ length: 22 }, (_, i) => i % 2 === 0 && (
+    <rect key={i} x={i * 90 - 500} y="-400" width="90" height="1400" fill={c.grassDark} transform="rotate(35 720 260)" />
+  ));
   return <>
-    <Mowing />
-    <g transform="translate(0 -70)">
-    <circle cx={hx} cy="265" r="245" fill={dirt.base} />
-    <polygon points={`${hx},445 1248,300 ${hx},155 952,300`} fill={grass.light} />
-    <polygon points={`${hx},445 1248,300 ${hx},155 952,300`} fill={grass.dark} opacity="0.25" />
-    <circle cx={hx} cy={hy} r="58" fill={dirt.base} />
-    <circle cx={hx} cy="300" r="32" fill={dirt.base} />
-    <rect x={hx - 10} y="297" width="20" height="5" fill="#fff" />
-    {[[hx - 140, 540], [hx + 140, 540]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="34" fill={dirt.dark} opacity="0.8" />)}
-    <path d={`M${hx} ${hy} L590 -40 M${hx} ${hy} L1610 -40`} stroke="#fff" strokeWidth="5" />
-    <rect x={hx - 34} y={hy - 18} width="22" height="36" fill="none" stroke="#fff" strokeWidth="3" />
-    <rect x={hx + 12} y={hy - 18} width="22" height="36" fill="none" stroke="#fff" strokeWidth="3" />
-    <polygon points={`${hx - 8},${hy - 6} ${hx + 8},${hy - 6} ${hx + 8},${hy + 2} ${hx},${hy + 8} ${hx - 8},${hy + 2}`} fill="#fff" />
-    <Base x={1270} y={300} /><Base x={hx} y={130} /><Base x={930} y={300} />
-    </g>
-  </>;
-}
-
-// 포수 뒤에서 본 경기장 (참고 사진 2)
-function Behind() {
-  const hx = 1080;
-  return <>
-    <defs>
-      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0f2a1c" /><stop offset="1" stopColor="#1f3d2a" /></linearGradient>
-      <radialGradient id="lamp"><stop offset="0" stopColor="#fffbe6" stopOpacity="0.7" /><stop offset="1" stopColor="#fffbe6" stopOpacity="0" /></radialGradient>
-    </defs>
-    <rect width="1440" height="520" fill="url(#sky)" />
-    {[760, 1400].map((x) => <g key={x}>
-      <circle cx={x} cy="40" r="90" fill="url(#lamp)" />
-      <rect x={x - 2} y="40" width="4" height="90" fill="#0b1f15" />
-      <rect x={x - 22} y="28" width="44" height="18" rx="2" fill="#fffbe6" />
-    </g>)}
-    <rect x="0" y="118" width="1440" height="22" fill="#163626" />
-    <path d="M0 140 L1440 140 L1440 520 L0 520 Z" fill={grass.dark} />
-    {Array.from({ length: 16 }, (_, i) => (
-      <path key={i} d={`M${hx} 560 L${-600 + i * 180} 140 L${-510 + i * 180} 140 Z`} fill={grass.light} opacity={i % 2 ? 0 : 0.6} />
-    ))}
-    <ellipse cx={hx} cy="300" rx="360" ry="110" fill={dirt.base} />
-    <polygon points={`${hx},500 1280,330 ${hx},245 880,330`} fill={grass.light} />
-    <ellipse cx={hx} cy="318" rx="44" ry="16" fill={dirt.base} />
-    <ellipse cx={hx} cy="510" rx="120" ry="48" fill={dirt.base} />
-    <path d={`M${hx} 505 L-80 140`} stroke="#fff" strokeWidth="4" opacity="0.3" />
-    <path d={`M${hx} 505 L1700 140`} stroke="#fff" strokeWidth="4" />
-    <rect x={hx - 40} y="492" width="26" height="22" fill="none" stroke="#fff" strokeWidth="3" />
-    <rect x={hx + 14} y="492" width="26" height="22" fill="none" stroke="#fff" strokeWidth="3" />
-    <Base x={1280} y={330} /><Base x={hx} y={246} /><Base x={880} y={330} />
-  </>;
-}
-
-// 잔디 체크 무늬 위 파울라인과 1루 베이스 (가까이 본 모습)
-function GrassLine() {
-  return <>
-    <Mowing size={110} />
-    <path d="M1440 120 L1020 520 L1240 520 L1440 330 Z" fill={dirt.base} />
-    <path d="M1500 60 L960 580" stroke="#fff" strokeWidth="10" />
-    <rect x="1185" y="242" width="54" height="54" fill="#fff" transform="rotate(45 1212 269)" />
-    <rect x="1185" y="242" width="54" height="54" fill="none" stroke="#e7e5e4" strokeWidth="4" transform="rotate(45 1212 269)" />
+    <rect width="1440" height="520" fill={c.grass} />
+    {stripes}
+    {/* 외야 흙길(워닝 트랙) */}
+    <path d={`M${hx} ${hy} L520 -180 A820 820 0 0 1 1680 -180 Z`} fill="none" stroke={c.dirt} strokeWidth="26" opacity="0.9" />
+    {/* 내야 흙 */}
+    <circle cx={hx} cy="215" r="225" fill={c.dirt} stroke={c.line} strokeWidth="4" />
+    <circle cx={hx} cy="215" r="210" fill="none" stroke={c.dirtLight} strokeWidth="6" opacity="0.6" />
+    {/* 내야 잔디 */}
+    <polygon points={`${hx},375 1232,240 ${hx},108 968,240`} fill={c.grass} stroke={c.line} strokeWidth="4" strokeLinejoin="round" />
+    <polygon points={`${hx},350 1205,240 ${hx},133 995,240`} fill={c.grassDark} opacity="0.35" />
+    {/* 마운드 */}
+    <circle cx={mound[0]} cy={mound[1]} r="30" fill={c.dirt} stroke={c.line} strokeWidth="3" />
+    <circle cx={mound[0] - 6} cy={mound[1] - 6} r="14" fill={c.dirtLight} opacity="0.7" />
+    <rect x={hx - 10} y={mound[1] - 2} width="20" height="5" rx="1" fill="#fff" />
+    {/* 홈플레이트 주변 흙 */}
+    <circle cx={hx} cy={hy} r="52" fill={c.dirt} stroke={c.line} strokeWidth="3" />
+    {/* 파울라인 */}
+    <path d={`M${hx} ${hy} L520 -180 M${hx} ${hy} L1680 -180`} stroke="#fff" strokeWidth="6" strokeLinecap="round" />
+    <rect x={hx - 34} y={hy - 16} width="22" height="32" rx="2" fill="none" stroke="#fff" strokeWidth="3" />
+    <rect x={hx + 12} y={hy - 16} width="22" height="32" rx="2" fill="none" stroke="#fff" strokeWidth="3" />
+    <polygon points={`${hx - 9},${hy - 7} ${hx + 9},${hy - 7} ${hx + 9},${hy + 2} ${hx},${hy + 9} ${hx - 9},${hy + 2}`} fill="#fff" stroke={c.line} strokeWidth="2" />
+    <Base x={first[0]} y={first[1]} /><Base x={second[0]} y={second[1]} /><Base x={third[0]} y={third[1]} />
+    {/* 선수(누구인지 알 수 없는 단순한 모양) */}
+    <Player x={mound[0]} y={mound[1] - 14} />
+    <Player x={hx} y={hy + 26} color="#9ca3af" />
+    <Player x={hx - 22} y={hy - 4} color="#fca5a5" />
+    <Player x={first[0] - 10} y={first[1] - 30} />
+    <Player x={third[0] + 10} y={third[1] - 30} />
+    <Player x={1180} y={120} />
+    <Player x={1020} y={120} />
+    <Player x={880} y={-10} />
+    <Player x={1320} y={-10} />
   </>;
 }

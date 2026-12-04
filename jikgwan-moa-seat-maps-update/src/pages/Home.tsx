@@ -1,5 +1,5 @@
-import { Link, useSearchParams } from "react-router";
-import HeroArt, { type HeroVariant } from "../components/HeroArt";
+import { Link } from "react-router";
+import HeroArt from "../components/HeroArt";
 import { StadiumCard } from "../components/Cards";
 import BookmarkButton from "../components/BookmarkButton";
 import { useAuth } from "../auth";
@@ -8,13 +8,11 @@ import { useStadiums } from "../stadiums";
 export default function Home() {
   const { data: stadiums, error } = useStadiums();
   const { session, notice, bookmarks, logout } = useAuth();
-  const [params] = useSearchParams();
-  const hero = (params.get("hero") ?? "aerial") as HeroVariant;
   const saved = stadiums?.filter((s) => bookmarks.includes(s.id)) ?? [];
   return (
     <main className="min-h-screen bg-stone-50 text-stone-900" style={{ wordBreak: "keep-all" }}>
       <header className="relative overflow-hidden bg-green-700 pb-14 pt-10 text-white">
-        <HeroArt variant={hero} />
+        <HeroArt />
         <div className="relative mx-auto max-w-screen-2xl px-5 lg:px-8">
           <div className="flex items-center justify-between text-sm">
             <p className="text-emerald-200">⚾ 직관모아</p>
