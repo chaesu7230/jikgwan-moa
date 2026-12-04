@@ -59,7 +59,7 @@ export function PlanSummary({ draft, stadium, guide, seat, saving, onSave, onEdi
         <p className="mt-2 text-sm">{seat.price && !seat.price.groupTotal && "1인당 "}<PriceText seat={seat} /></p>
         {draft.preferences.style && why && <p className="mt-2 text-sm leading-6 text-stone-700">{styles[draft.preferences.style].label} · {why}</p>}
       </section>
-      <section className={panel}>
+      <section className={`${panel} sm:col-span-2`}>
         <h3 className="font-bold text-emerald-900">교통</h3>
         <p className="mt-2 font-semibold">{transport}</p>
         {notes.length ? <ul className="mt-2 list-disc space-y-2 pl-4 text-sm leading-6">{notes.map((note, i) => <li key={i}>{note}</li>)}</ul>

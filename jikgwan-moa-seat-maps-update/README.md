@@ -20,12 +20,13 @@ npm run dev     # 개발 서버
 npm test        # 자동 테스트 (Supabase 키 불필요)
 npm run build   # 타입 검사와 빌드
 ```
-서버 환경 변수: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` 등은 Vercel/로컬 환경에만 두고 저장소에 올리지 않습니다.
+서버 환경 변수: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_EMAILS`(관리자 이메일, 쉼표 구분) 등은 Vercel/로컬 환경에만 두고 저장소에 올리지 않습니다.
 
 ## 구조
 | 경로 | 역할 |
 |---|---|
-| `src/pages/` | 화면 (홈, 구장 상세, 로그인, 플래너, 소개) |
+| `src/pages/` | 화면 (홈, 구장 상세, 로그인, 플래너, 소개, 관리자) |
+| `src/admin/` | 관리자 화면 부품과 관리자 API 호출 |
 | `src/planner/` | 좌석 추천(`recommend.ts`), 계획 저장(`storage.ts`) |
 | `server/app.js` | Express 앱 구성 |
 | `server/routes/` | URL과 컨트롤러 연결 |

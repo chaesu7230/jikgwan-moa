@@ -4,6 +4,8 @@ import * as stadium from "../controllers/stadiumController.js";
 import * as auth from "../controllers/authController.js";
 import * as bookmark from "../controllers/bookmarkController.js";
 import * as plan from "../controllers/planController.js";
+import * as admin from "../controllers/adminController.js";
+import { requireAdmin } from "../middleware/admin.js";
 
 const router = Router();
 
@@ -30,5 +32,23 @@ router.get("/plans", requireUser, plan.list);
 router.post("/plans", requireUser, plan.create);
 router.put("/plans/:id", requireUser, plan.update);
 router.delete("/plans/:id", requireUser, plan.remove);
+
+// 관리자 API: 로그인 토큰 확인 → ADMIN_EMAILS 확인 → DB 연결 확인 순서로 막는다.
+router.use("/admin", (_req, res, next) => {
+  res.set("Cache-Control", "private, no-store");
+  next();
+}, requireUser, requireAdmin);
+router.get("/admin/me", admin.me);
+router.use("/admin", admin.requireDatabase);
+router.get("/admin/stats", admin.stats);
+router.get("/admin/stadiums", admin.listStadiums);
+router.get("/admin/stadiums/:id", admin.stadiumDetail);
+router.patch("/admin/stadiums/:id", admin.updateStadium);
+router.post("/admin/stadiums/:id/zones", admin.createZone);
+router.patch("/admin/zones/:zoneId", admin.updateZone);
+router.delete("/admin/zones/:zoneId", admin.removeZone);
+router.post("/admin/stadiums/:id/transit", admin.createTransit);
+router.patch("/admin/transit/:transitId", admin.updateTransit);
+router.delete("/admin/transit/:transitId", admin.removeTransit);
 
 export default router;
