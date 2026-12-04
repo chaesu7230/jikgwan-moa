@@ -209,9 +209,9 @@ export function SeatsStep({ stadium, guide, result, selected, comparison, onComp
       <summary className="cursor-pointer font-semibold">{guide.team} 좌석 배치도 보기</summary>
       <div className="mt-3"><SeatMap key={guide.key} stadium={stadium.name} guide={guide} /></div>
     </details>}
-    {guide && unpricedSeats && <p className="text-sm leading-6 text-stone-700">
+    {guide && (unpricedSeats || guide.key === "nc") && <p className="text-sm leading-6 text-stone-700">
       {guide.key === "nc"
-        ? "창원NC파크는 경기와 좌석마다 요금이 달라지는 다이내믹 프라이싱을 써서 고정 요금표가 없어요. 가격 칸이 없는 좌석은 해당 경기의 요금을 예매처에서 확인해 주세요."
+        ? "창원NC파크는 경기와 좌석마다 요금이 달라지는 다이내믹 프라이싱이에요. 표시한 가격은 참고 범위라서, 해당 경기의 요금은 예매처에서 확인해 주세요."
         : "가격 칸이 없는 좌석은 해당 경기의 요금을 예매처에서 확인해 주세요."}{" "}
       <a className={link} href={guide.ticketUrl ?? guide.sourceUrl} target="_blank" rel="noreferrer">공식 예매처 ↗</a>
     </p>}
