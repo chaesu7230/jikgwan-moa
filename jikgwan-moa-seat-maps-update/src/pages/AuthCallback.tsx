@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router";
 import { takeNext, useAuth } from "../auth";
 
@@ -16,11 +16,18 @@ function emailFromToken(token: string) {
 export default function AuthCallback() {
   const { acceptSession } = useAuth();
   const navigate = useNavigate();
+  const handled = useRef(false);
   useEffect(() => {
+    // 개발 모드(StrictMode)에서 effect 가 두 번 돌아도 주소의 토큰은 한 번만 처리한다.
+    if (handled.current) return;
+    handled.current = true;
     const p = new URLSearchParams(window.location.hash.slice(1));
     // 소셜 로그인은 token·email, 가입 확인 메일 링크(Supabase)는 access_token 을 준다.
     const token = p.get("token") ?? p.get("access_token");
-    if (token) {
+    if (token && p.get("type") === "recovery") {
+      // 비밀번호 재설정 메일: 아직 로그인시키지 않고 새 비밀번호 화면으로 토큰만 넘긴다.
+      navigate("/reset-password", { replace: true, state: { token } });
+    } else if (token) {
       acceptSession({ token, email: p.get("email") ?? emailFromToken(token) });
       navigate(takeNext(), { replace: true });
     } else {

@@ -1,12 +1,15 @@
 import { randomBytes } from "node:crypto";
 import { supabase, newAuthClient } from "../config/supabase.js";
-import { parseCredentials, issueToken, registerUser } from "../services/authService.js";
+import { parseCredentials, parseEmail, parsePassword, issueToken, registerUser, sendResetMail, changePassword } from "../services/authService.js";
 import { providers } from "../services/oauthProviders.js";
 import { fail } from "../utils/http.js";
 
 const origin = (req) => process.env.APP_URL ?? `${req.get("x-forwarded-proto")?.split(",")[0] ?? req.protocol}://${req.get("x-forwarded-host") ?? req.get("host")}`;
 const cookieOf = (req, name) => (req.get("cookie") ?? "").split(/;\s*/).map((c) => c.split("=")).find(([k]) => k === name)?.[1];
 const backToLogin = (res, message) => res.redirect(`/login?error=${encodeURIComponent(message)}`);
+
+const isRateLimited = ({ status, code } = {}) =>
+  status === 429 || code === "over_email_send_rate_limit" || code === "over_request_rate_limit";
 
 export async function signup(req, res) {
   const c = parseCredentials(req.body);
@@ -15,7 +18,7 @@ export async function signup(req, res) {
   const out = await registerUser(c.email, c.password, `${origin(req)}/auth/callback`);
   if (out.error) {
     const { status, code } = out.error;
-    if (status === 429 || code === "over_email_send_rate_limit" || code === "over_request_rate_limit") {
+    if (isRateLimited(out.error)) {
       return fail(res, 429, "가입 요청이 많아 잠시 막혔어요. 잠시 후 다시 시도해 주세요.");
     }
     if (code === "weak_password") return fail(res, 400, "더 안전한 비밀번호를 써 주세요. 영문·숫자를 섞어 8자 이상으로 만들어 주세요.");
@@ -89,4 +92,32 @@ export async function logout(req, res) {
   const { error } = await supabase.auth.admin.signOut(token, "local");
   if (error) return fail(res, 401, "이미 로그아웃됐거나 만료된 로그인이에요.");
   res.json({ success: true });
+}
+
+// 비밀번호 재설정 메일 요청. 메일 링크는 /auth/callback(type=recovery) → /reset-password 로 이어진다.
+export async function requestPasswordReset(req, res) {
+  const e = parseEmail(req.body);
+  if (e.error) return fail(res, 400, e.error);
+  if (!supabase) return fail(res, 503, "서버 설정이 아직 끝나지 않았어요.");
+  const out = await sendResetMail(e.email, `${origin(req)}/auth/callback`);
+  if (out.error) {
+    if (isRateLimited(out.error)) return fail(res, 429, "요청이 많아 잠시 막혔어요. 잠시 후 다시 시도해 주세요.");
+    console.warn("재설정 메일 실패:", out.error.code ?? out.error.status, out.error.message);
+  }
+  // 가입하지 않은 이메일이어도 같은 안내를 보낸다.
+  res.status(202).json({ message: "입력한 이메일로 가입한 계정이 있으면 비밀번호 재설정 메일을 보냈어요." });
+}
+
+// 새 비밀번호 저장(requireUser 뒤). 재설정 메일 링크로 받은 토큰으로 부른다.
+export async function updatePassword(req, res) {
+  const p = parsePassword(req.body);
+  if (p.error) return fail(res, 400, p.error);
+  const out = await changePassword(req.user, p.password);
+  if (out.error) {
+    if (out.error.code === "weak_password") return fail(res, 400, "더 안전한 비밀번호를 써 주세요. 영문·숫자를 섞어 8자 이상으로 만들어 주세요.");
+    if (out.error.code === "same_password") return fail(res, 400, "지금 비밀번호와 다른 비밀번호를 써 주세요.");
+    console.warn("비밀번호 변경 실패:", out.error.code ?? out.error.status, out.error.message);
+    return fail(res, 400, "비밀번호를 바꾸지 못했어요. 재설정 메일을 다시 받아 주세요.");
+  }
+  res.json(out);
 }

@@ -26,6 +26,31 @@ export function takeNext() {
 }
 const KEY = "jikgwan-session";
 
+async function postJson(method: string, url: string, body: unknown, token?: string) {
+  try {
+    const res = await fetch(url, {
+      method, body: JSON.stringify(body),
+      headers: { "Content-Type": "application/json", ...(token && { Authorization: `Bearer ${token}` }) },
+    });
+    const data = await res.json().catch(() => ({}));
+    return res.ok ? { data } : { error: String(data.message ?? "문제가 생겼어요. 다시 시도해 주세요.") };
+  } catch {
+    return { error: "서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요." };
+  }
+}
+
+// 비밀번호 재설정 메일 요청. 결과: { message } 또는 { error }.
+export async function requestPasswordReset(email: string) {
+  const out = await postJson("POST", "/api/auth/password-reset", { email });
+  return out.error ? { error: out.error } : { message: String(out.data.message ?? "재설정 메일을 보냈어요.") };
+}
+
+// 재설정 메일 링크의 토큰으로 새 비밀번호 저장. 성공하면 새 로그인 정보를 준다.
+export async function updatePassword(token: string, password: string) {
+  const out = await postJson("PUT", "/api/auth/password", { password }, token);
+  return out.error ? { error: out.error } : { session: out.data as Session };
+}
+
 // 토큰의 만료 시각(ms). 읽을 수 없으면 null
 function expiryOf(token: string): number | null {
   try {
