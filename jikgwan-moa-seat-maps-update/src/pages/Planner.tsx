@@ -240,6 +240,7 @@ function PlannerForm({ stadiums, initialStadium, token }: { stadiums: Stadium[];
       {step < steps.length - 1 && <button type="button" className={primary} disabled={!canAdvance} onClick={() => goTo(step + 1)}>
         {step === 4 ? "계획 보기 →" : "다음 →"}
       </button>}
+      {step === steps.length - 1 && <Link to="/" className={secondary}>경기장 목록으로 →</Link>}
     </nav>
   </fieldset>;
 }
