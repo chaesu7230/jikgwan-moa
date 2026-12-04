@@ -26,6 +26,12 @@ test("먹거리(foodKeys)는 없어도 되고, 보내도 저장하지 않는다"
   assert.equal(readPlanDraft({ draft: { ...withoutFoods, foodKeys: [1] } }), null);
 });
 
+test("직접 입력한 요금(ticketPrices)은 없어도 되고, 보내도 저장하지 않는다", () => {
+  const { ticketPrices, ...withoutPrices } = draft();
+  assert.ok(readPlanDraft({ draft: withoutPrices }));
+  assert.equal("ticketPrices" in readPlanDraft({ draft: { ...withoutPrices, ticketPrices } }), false);
+});
+
 test("잘못된 입력은 거절한다", () => {
   const bad = [
     { ...draft(), budget: "x" },

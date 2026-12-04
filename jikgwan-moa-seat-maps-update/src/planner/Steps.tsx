@@ -1,6 +1,6 @@
 import { Armchair, Eye, MapPin, Megaphone, Sparkles } from "lucide-react";
 import { Link } from "react-router";
-import { useState, type FormEvent, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { SeatMap } from "../components/SeatingGuide";
 import { seatReviewUrl, type SeatGuide, type Stadium } from "../stadiums";
 import {
@@ -169,66 +169,12 @@ function CompareTable({ seats }: { seats: Candidate[] }) {
   </section>;
 }
 
-function TicketPriceForm({ guide, seats, ticketPrices, onTicketPrice }: {
-  guide: SeatGuide; seats: Candidate[]; ticketPrices: Draft["ticketPrices"];
-  onTicketPrice: (key: string, price?: number) => void;
-}) {
-  const [seatKey, setSeatKey] = useState("");
-  const [amount, setAmount] = useState("");
-  const [message, setMessage] = useState("");
-
-  function apply(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const digits = amount.trim().replaceAll(",", "");
-    const price = Number(digits);
-    if (!seatKey || !/^\d+$/.test(digits) || !Number.isSafeInteger(price)) {
-      setMessage("좌석을 고르고 1인 요금을 원 단위 숫자로 입력해 주세요.");
-      return;
-    }
-    onTicketPrice(seatKey, price);
-    setMessage("입력한 요금을 예산 비교에 반영했어요.");
-  }
-
-  return <details className={panel} open={guide.key === "nc" || undefined}>
-    <summary className="cursor-pointer font-semibold">예매처에서 확인한 가격 입력하기</summary>
-    <p className="mt-2 text-sm leading-6 text-stone-700">{guide.key === "nc"
-      ? "창원 NC파크는 경기와 좌석에 따라 요금이 달라져요. 예매처에 표시된 1인 요금을 입력하면 예산으로 비교할 수 있어요."
-      : "요금표에 정보가 없는 좌석은 해당 경기의 1인 요금을 확인해 입력할 수 있어요."}</p>
-    <a className={`mt-1 inline-block text-sm ${link}`} href={guide.ticketUrl ?? guide.sourceUrl} target="_blank" rel="noreferrer">공식 예매처 ↗</a>
-    <form onSubmit={apply} className="mt-3 space-y-2">
-      <label className="block text-sm font-semibold" htmlFor="ticket-quote-seat">가격을 입력할 좌석</label>
-      <select id="ticket-quote-seat" value={seatKey} onChange={(event) => {
-        const key = event.target.value;
-        setSeatKey(key);
-        setAmount(String(ticketPrices[key] ?? ""));
-        setMessage("");
-      }} className="min-h-11 w-full rounded-xl border border-stone-300 bg-white px-3 text-sm">
-        <option value="">좌석 선택</option>
-        {seats.map((seat) => <option key={seat.key} value={seat.key}>{seat.zone.name}{seat.price ? ` · ${priceLabel(seat.price)}` : ""}</option>)}
-      </select>
-      <label className="block text-sm font-semibold" htmlFor="ticket-quote-amount">확인한 1인 요금 (원)</label>
-      <input id="ticket-quote-amount" inputMode="numeric" value={amount} onChange={(event) => setAmount(event.target.value)}
-        className="min-h-11 w-full rounded-xl border border-stone-300 bg-white px-3 text-sm" />
-      <div className="flex flex-wrap gap-2">
-        <button className={primary} type="submit">가격 적용</button>
-        {ticketPrices[seatKey] !== undefined && <button className={secondary} type="button" onClick={() => {
-          onTicketPrice(seatKey);
-          setAmount("");
-          setMessage("입력한 가격을 지웠어요.");
-        }}>입력 가격 지우기</button>}
-      </div>
-      {message && <p role="status" className="text-sm text-stone-700">{message}</p>}
-    </form>
-  </details>;
-}
-
-export function SeatsStep({ stadium, guide, result, selected, comparison, onCompare, onSelect, preferences, ticketPrices, onTicketPrice }: {
+export function SeatsStep({ stadium, guide, result, selected, comparison, onCompare, onSelect, preferences }: {
   stadium: Stadium; guide?: SeatGuide; result: ReturnType<typeof rankSeats>; selected: string; comparison: string[];
   onCompare: (seat: Candidate) => void; onSelect: (seat: Candidate) => void; preferences: Preferences;
-  ticketPrices: Draft["ticketPrices"]; onTicketPrice: (key: string, price?: number) => void;
 }) {
   const compared = comparison.map((key) => result.allowed.find((seat) => seat.key === key)).filter((s): s is Candidate => Boolean(s));
-  const quoteSeats = result.candidates.filter((seat) => !seat.tariff?.groups && !seat.price?.source);
+  const unpricedSeats = result.candidates.some((seat) => !seat.price && !seat.tariff?.groups);
   function seatCard(seat: Candidate, rank?: number) {
     const zone = seat.zone;
     const comparing = comparison.includes(seat.key);
@@ -263,8 +209,12 @@ export function SeatsStep({ stadium, guide, result, selected, comparison, onComp
       <summary className="cursor-pointer font-semibold">{guide.team} 좌석 배치도 보기</summary>
       <div className="mt-3"><SeatMap key={guide.key} stadium={stadium.name} guide={guide} /></div>
     </details>}
-    {guide && quoteSeats.length > 0 && <TicketPriceForm key={guide.key} guide={guide} seats={quoteSeats}
-      ticketPrices={ticketPrices} onTicketPrice={onTicketPrice} />}
+    {guide && unpricedSeats && <p className="text-sm leading-6 text-stone-700">
+      {guide.key === "nc"
+        ? "창원NC파크는 경기와 좌석마다 요금이 달라지는 다이내믹 프라이싱을 써서 고정 요금표가 없어요. 가격 칸이 없는 좌석은 해당 경기의 요금을 예매처에서 확인해 주세요."
+        : "가격 칸이 없는 좌석은 해당 경기의 요금을 예매처에서 확인해 주세요."}{" "}
+      <a className={link} href={guide.ticketUrl ?? guide.sourceUrl} target="_blank" rel="noreferrer">공식 예매처 ↗</a>
+    </p>}
     {!result.top.length && <Notice>{result.allowed.length > 0
       ? "가격과 좌석 특징을 함께 확인한 맞춤 추천이 부족해요. 아래에서 확인 가능한 좌석을 비교해 보세요."
       : "선택한 조건으로 담을 수 있는 좌석이 없어요. 예산을 변경하거나 구장 좌석 안내에서 확인해 주세요."}</Notice>}
