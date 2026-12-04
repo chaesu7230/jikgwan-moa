@@ -2,17 +2,32 @@ import { useEffect } from "react";
 import { useNavigate } from "react-router";
 import { takeNext, useAuth } from "../auth";
 
+// 화면 표시용 이메일만 꺼낸다(검증은 서버가 API 요청마다 한다).
+function emailFromToken(token: string) {
+  try {
+    const part = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    const json = new TextDecoder().decode(Uint8Array.from(atob(part), (c) => c.charCodeAt(0)));
+    return String(JSON.parse(json).email ?? "");
+  } catch {
+    return "";
+  }
+}
+
 export default function AuthCallback() {
   const { acceptSession } = useAuth();
   const navigate = useNavigate();
   useEffect(() => {
     const p = new URLSearchParams(window.location.hash.slice(1));
-    const token = p.get("token");
+    // 소셜 로그인은 token·email, 가입 확인 메일 링크(Supabase)는 access_token 을 준다.
+    const token = p.get("token") ?? p.get("access_token");
     if (token) {
-      acceptSession({ token, email: p.get("email") ?? "" });
+      acceptSession({ token, email: p.get("email") ?? emailFromToken(token) });
       navigate(takeNext(), { replace: true });
     } else {
-      navigate("/login?error=" + encodeURIComponent("로그인 정보를 받지 못했어요."), { replace: true });
+      const message = p.get("error_code") === "otp_expired"
+        ? "인증 링크가 만료됐어요. 다시 가입하거나 로그인해 주세요."
+        : "로그인 정보를 받지 못했어요.";
+      navigate("/login?error=" + encodeURIComponent(message), { replace: true });
     }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return <main className="p-8 text-center text-stone-500">로그인 중이에요…</main>;

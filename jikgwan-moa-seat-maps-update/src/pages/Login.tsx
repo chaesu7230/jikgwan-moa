@@ -10,6 +10,7 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [params] = useSearchParams();
   const [error, setError] = useState<string | null>(params.get("error"));
+  const [info, setInfo] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const next = safeNext(params.get("next"));
   useEffect(() => { rememberNext(next); }, [next]);
@@ -17,9 +18,13 @@ export default function Login() {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setBusy(true);
-    const msg = await login(mode, email, password);
+    setError(null);
+    setInfo(null);
+    const out = await login(mode, email, password);
     setBusy(false);
-    if (msg) setError(msg); else navigate(next);
+    if (out.error) setError(out.error);
+    else if (out.pending) { setInfo(out.pending); setPassword(""); setMode("login"); }
+    else navigate(next);
   };
 
   return (
@@ -41,6 +46,11 @@ export default function Login() {
               className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2" />
           </div>
           {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+          {info && (
+            <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm leading-6 text-emerald-950 ring-1 ring-emerald-200">
+              {info} 메일이 안 보이면 스팸함도 확인해 주세요.
+            </p>
+          )}
           <button disabled={busy} className="w-full rounded-lg bg-emerald-800 py-3 font-semibold text-white disabled:opacity-60">
             {busy ? "처리 중…" : mode === "login" ? "로그인" : "가입하기"}
           </button>
@@ -52,7 +62,7 @@ export default function Login() {
             <a href="/api/auth/naver/start" className="block rounded-lg bg-[#03a94d] py-3 text-center font-semibold text-white">네이버로 계속하기</a>
           </div>
         </div>
-        <button type="button" onClick={() => { setMode(mode === "login" ? "signup" : "login"); setError(null); }}
+        <button type="button" onClick={() => { setMode(mode === "login" ? "signup" : "login"); setError(null); setInfo(null); }}
           className="mt-6 text-sm text-emerald-800 underline">
           {mode === "login" ? "계정이 없어요 → 회원가입" : "이미 계정이 있어요 → 로그인"}
         </button>

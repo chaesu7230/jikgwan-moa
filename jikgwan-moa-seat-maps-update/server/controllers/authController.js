@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { supabase, newAuthClient } from "../config/supabase.js";
-import { parseCredentials, issueToken } from "../services/authService.js";
+import { parseCredentials, issueToken, registerUser } from "../services/authService.js";
 import { providers } from "../services/oauthProviders.js";
 import { fail } from "../utils/http.js";
 
@@ -8,15 +8,33 @@ const origin = (req) => process.env.APP_URL ?? `${req.get("x-forwarded-proto")?.
 const cookieOf = (req, name) => (req.get("cookie") ?? "").split(/;\s*/).map((c) => c.split("=")).find(([k]) => k === name)?.[1];
 const backToLogin = (res, message) => res.redirect(`/login?error=${encodeURIComponent(message)}`);
 
-export const signup = (_req, res) =>
-  fail(res, 403, "현재 이메일 회원가입은 지원하지 않아요. 구글 또는 네이버 로그인을 이용해 주세요.");
+export async function signup(req, res) {
+  const c = parseCredentials(req.body);
+  if (c.error) return fail(res, 400, c.error);
+  if (!supabase) return fail(res, 503, "서버 설정이 아직 끝나지 않았어요.");
+  const out = await registerUser(c.email, c.password, `${origin(req)}/auth/callback`);
+  if (out.error) {
+    const { status, code } = out.error;
+    if (status === 429 || code === "over_email_send_rate_limit" || code === "over_request_rate_limit") {
+      return fail(res, 429, "가입 요청이 많아 잠시 막혔어요. 잠시 후 다시 시도해 주세요.");
+    }
+    if (code === "weak_password") return fail(res, 400, "더 안전한 비밀번호를 써 주세요. 영문·숫자를 섞어 8자 이상으로 만들어 주세요.");
+    if (code === "signup_disabled" || code === "email_provider_disabled") return fail(res, 403, "지금은 이메일 회원가입을 받을 수 없어요. 구글 또는 네이버 로그인을 이용해 주세요.");
+    console.warn("회원가입 실패:", code ?? status, out.error.message);
+    return fail(res, 400, "회원가입을 하지 못했어요. 입력한 내용을 확인해 주세요.");
+  }
+  // 이미 가입된 이메일이어도 같은 안내를 보내, 가입 여부가 드러나지 않게 한다.
+  if (out.pending) return res.status(202).json({ pending: true, message: "가입 확인 메일을 보냈어요. 메일의 링크를 누르면 로그인돼요." });
+  res.status(201).json(out);
+}
 
 export async function login(req, res) {
   const c = parseCredentials(req.body);
   if (c.error) return fail(res, 400, c.error);
   if (!supabase) return fail(res, 503, "서버 설정이 아직 끝나지 않았어요.");
   const session = await issueToken(c.email, c.password);
-  if (!session) return fail(res, 401, "이메일 또는 비밀번호가 맞지 않아요.");
+  if (session.error === "unconfirmed") return fail(res, 403, "이메일 인증이 아직 안 됐어요. 가입할 때 받은 메일의 링크를 눌러 주세요.");
+  if (session.error) return fail(res, 401, "이메일 또는 비밀번호가 맞지 않아요.");
   res.json(session);
 }
 
