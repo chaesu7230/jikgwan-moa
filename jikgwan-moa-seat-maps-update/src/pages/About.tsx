@@ -90,7 +90,7 @@ export default function About() {
         <Section n="01 문제" title="누구의 어떤 불편인가요?">
           <p className="leading-7">
             처음 가는 야구장을 준비하는 팬은 좌석 시야는
-            커뮤니티, 먹거리는 SNS, 교통은 지도 앱으로
+            커뮤니티, 교통은 지도 앱, 주차는 블로그로
             <b> 여러 곳을 오가며 </b>
             검색해야 해요. 특히 자신의 관람 취향과 예산에
             맞는 좌석을 선택하고 직관 일정을 계획하는 데
@@ -100,7 +100,7 @@ export default function About() {
           <p className="mt-3 rounded-xl bg-white p-4 text-sm leading-6 ring-1 ring-stone-200">
             페르소나(가상) · 김민지(23, 대학생):
             원정 직관을 위해 처음 다른 지역 구장을 방문하려
-            해요. 좌석 시야·먹거리·교통을 미리 알고 싶지만
+            해요. 좌석 시야·교통·주차를 미리 알고 싶지만
             정보가 흩어져 있고, 자신의 예산에 적합한 좌석을
             선택하기 어려워요.
           </p>
