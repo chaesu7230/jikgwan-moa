@@ -76,7 +76,7 @@ export type Candidate = {
 
 export const zoneKey = (z: Zone) => JSON.stringify([z.guideKey, z.name]);
 
-export function rankSeats(stadium: Stadium, guideKey: string, budget: Budget | "", preferences: Preferences, ticketPrices: Record<string, number> = {}, partySize = 1) {
+export function rankSeats(stadium: Stadium, guideKey: string, budget: Budget | "", preferences: Preferences, partySize = 1) {
   const cap = budget === "" || budget === "any" ? null : Number(budget);
   const weight = weights[preferences.style || "view"];
   const candidates = stadium.zones.filter((zone) => zone.guideKey === guideKey && zone.name).map((zone): Candidate => {
@@ -86,15 +86,12 @@ export function rankSeats(stadium: Stadium, guideKey: string, budget: Budget | "
     const tariff = zone.price !== undefined ? readTariff(zone.price) : seatTariff(guideKey, zone.name);
     const regularPrice = priceForParty(tariff, partySize);
     const partyMismatch = Boolean(tariff?.groups && !regularPrice);
-    const entered = tariff?.groups ? undefined : ticketPrices[key];
-    const price = entered === undefined ? regularPrice : { min: entered, max: entered, basis: "직접 입력한 1인 요금" };
+    const price = regularPrice;
     const side = sideMatches(zone, preferences.side);
     const dims = (Object.keys(evidence) as Style[]).sort((a, b) => weight[b] - weight[a]);
     const reasons = dims.map((key) => dimension[key] + " · " + evidence[key]);
     if (side) reasons.unshift(preferences.side + " 선호와 맞는 구역이에요.");
-    if (cap !== null && price && price.max <= cap) reasons.push(entered === undefined
-      ? "확인된 요금 범위가 1인 예산 안에 들어요."
-      : "입력한 요금이 1인 예산 안에 들어요.");
+    if (cap !== null && price && price.max <= cap) reasons.push("확인된 요금 범위가 1인 예산 안에 들어요.");
 
     const knownObstruction = /난간|기둥|시야 (방해|가림)|보호망|안전망|그물/.test(zone.tip ?? "");
     const cheer = Boolean(evidence.cheer);
@@ -109,7 +106,7 @@ export function rankSeats(stadium: Stadium, guideKey: string, budget: Budget | "
     if (avoidDistance) limits.push("안내에 타석과 거리가 있는 구역으로 표시돼요.");
     const score = dims.reduce((sum, key) => sum + weight[key], 0) + (side ? 15 : 0)
       - (avoidObstruction ? 26 : 0) - (avoidNoise ? 28 : 0) - (avoidDistance ? 24 : 0) - costly;
-    const matches = ((dims.length > 0 || side) && score > 0) || (entered !== undefined && score >= 0);
+    const matches = (dims.length > 0 || side) && score > 0;
     return { zone, key, evidence, price, tariff, reasons, limits, score, matches, partyMismatch };
   });
 

@@ -74,17 +74,13 @@ function PlannerForm({ stadiums, initialStadium, token }: { stadiums: Stadium[];
 
   const stadium = stadiums.find((s) => s.id === draft.stadiumId);
   const guide = stadium?.seatGuides?.find((g) => g.key === draft.guideKey) ?? stadium?.seatGuides?.[0];
-  const results = stadium ? rankSeats(stadium, guide?.key ?? "", draft.budget, draft.preferences, draft.ticketPrices, draft.partySize) : null;
+  const results = stadium ? rankSeats(stadium, guide?.key ?? "", draft.budget, draft.preferences, draft.partySize) : null;
   const seat = results?.allowed.find((entry) => entry.key === draft.seatKey);
   const visibleComparison = comparison.filter((id) => results?.allowed.some((entry) => entry.key === id));
   const canAdvance = [Boolean(stadium && draft.budget), Boolean(draft.preferences.style), Boolean(seat), Boolean(draft.transport)][step];
 
   const update = (fields: Partial<Draft>) => {
-    setDraft((current) => {
-      const next = { ...current, ...fields };
-      if (next.stadiumId !== current.stadiumId || next.guideKey !== current.guideKey || next.date !== current.date) next.ticketPrices = {};
-      return next;
-    });
+    setDraft((current) => ({ ...current, ...fields }));
     if ("guideKey" in fields) setComparison([]);
     setStatus("");
   };
@@ -108,17 +104,10 @@ function PlannerForm({ stadiums, initialStadium, token }: { stadiums: Stadium[];
     ? visibleComparison.filter((id) => id !== entry.key)
     : [...visibleComparison, entry.key].slice(0, 3));
 
-  const changeTicketPrice = (id: string, price?: number) => {
-    const ticketPrices = { ...draft.ticketPrices };
-    if (price === undefined) delete ticketPrices[id];
-    else ticketPrices[id] = price;
-    update({ ticketPrices });
-  };
-
   const openPlan = (plan: SavedPlan) => {
     const target = stadiums.find((s) => s.id === plan.draft.stadiumId);
     const key = target?.seatGuides?.find((g) => g.key === plan.draft.guideKey)?.key ?? target?.seatGuides?.[0]?.key ?? "";
-    const validSeat = target && rankSeats(target, key, plan.draft.budget, plan.draft.preferences, plan.draft.ticketPrices, plan.draft.partySize)
+    const validSeat = target && rankSeats(target, key, plan.draft.budget, plan.draft.preferences, plan.draft.partySize)
       .allowed.some((entry) => entry.key === plan.draft.seatKey);
     setDraft({ ...plan.draft, stadiumId: target?.id ?? "", guideKey: key, seatKey: validSeat ? plan.draft.seatKey : "" });
     setEditingId(plan.id);
@@ -221,8 +210,7 @@ function PlannerForm({ stadiums, initialStadium, token }: { stadiums: Stadium[];
     {step === 1 && <PreferencesStep value={draft.preferences} onChange={(preferences) => update({ preferences })} />}
     {step === 2 && stadium && results && <SeatsStep stadium={stadium} guide={guide} result={results}
       selected={seat?.key ?? ""} comparison={visibleComparison} onCompare={toggleCompare}
-      onSelect={(entry) => update({ seatKey: entry.key })} preferences={draft.preferences}
-      ticketPrices={draft.ticketPrices} onTicketPrice={changeTicketPrice} />}
+      onSelect={(entry) => update({ seatKey: entry.key })} preferences={draft.preferences} />}
     {step === 3 && stadium && <TravelStep {...props} stadium={stadium} guide={guide} />}
     {step === 4 && stadium && seat && <PlanSummary draft={draft} stadium={stadium} guide={guide} seat={seat} saving={status}
       onSave={store} onEdit={() => goTo(0)} onReset={reset} accountSaved={Boolean(token)} busy={busy || loading} />}
