@@ -1,87 +1,123 @@
-# DESIGN.md — <템플릿 이름>
+# DESIGN.md — 직관모아 화면 기준
 
-이 파일은 이 프로젝트의 디자인 결정을 한 곳에 적는다. 나중에 이 프로젝트를 고치는 에이전트는 코드를 뒤지기
-전에 이 파일을 읽는다. 템플릿을 만들 때 `<…>` 를 전부 채우고, 사용자 요청으로 결정이 바뀌면 여기부터 고친다.
-토큰의 원본은 `src/styles.css` 의 `@theme static` 블록이며, 이 표는 그 값을 설명한다 — 둘이 어긋나면 CSS 가 맞다.
+이 파일은 지금 운영 중인 화면의 디자인 결정을 적는다. 화면을 고치거나 새 화면을 만들기 전에 읽고,
+결정이 바뀌면 코드와 함께 이 파일을 고친다. 기준일: 2026-12-04.
 
 ## 한 줄
 
-<이 사이트/앱이 무엇이고 어떤 인상을 주는지 한 문장. 예: 「어두운 전시 벽 위에 사진 한 장씩, 인터페이스는 물러난다」>
+밝은 회백색 바탕 위에 흰 카드, 초록(emerald) 한 가지로 행동을 이끌고 구단 색은 경기장을 구분할 때만 쓴다.
+정보를 빨리 찾는 도구라서 장식보다 읽기 쉬운 글과 넉넉한 터치 영역을 우선한다.
 
-## 정체성 (template.json 과 같은 값)
+## 색
 
-| 항목 | 값 |
+화면은 Tailwind 기본 팔레트를 직접 쓴다(`stone` 회색 계열 + `emerald` 초록 계열). 새 색을 만들지 않는다.
+
+| 역할 | 클래스 | 쓰는 곳 |
+|---|---|---|
+| 페이지 바탕 | `bg-stone-50` | 모든 페이지 `main` |
+| 카드·패널 | `bg-white` + `ring-1 ring-stone-200` | 경기장 카드, 플래너 단계 패널, 관리자 목록 |
+| 본문 글자 | `text-stone-900`(제목) · `text-stone-700`(본문) · `text-stone-600`(보조) · `text-stone-500`(캡션) | 전체 |
+| 브랜드 헤더 | `bg-emerald-900` + 흰 글자 | 홈, 플래너 상단 |
+| 주요 행동 | `bg-emerald-800` → hover `bg-emerald-900`, 흰 글자 | 저장·다음·추가 버튼(한 화면에 주요 버튼은 되도록 하나) |
+| 선택됨·강조 | `border-emerald-800 bg-emerald-50 text-emerald-950` | 플래너 선택지, 관리자 선택한 경기장 |
+| 링크 | `text-emerald-800` + 밑줄 | 본문 안 링크, 출처 링크 |
+| 안내 상자 | `bg-emerald-50 ring-emerald-200` | 예산 요약, 체크리스트, 저장 완료 안내 |
+| 구단 색 | 경기장 데이터의 `color`(인라인 `style`) | 경기장 카드 윗부분, 경기장 상세 헤더, 북마크 칩. 이 세 곳 외에는 쓰지 않는다 |
+| 관리자 헤더 | `bg-stone-900` | `/admin` 상단. 서비스 화면과 구분하려고 초록을 쓰지 않는다 |
+| 위험·오류 | `text-red-700`, `bg-red-50 ring-red-200` | 삭제 버튼, 오류 메시지 |
+| 주의 | `bg-amber-50 text-amber-900 ring-amber-200` | 관리자 화면의 설정 안내 |
+
+색만으로 상태를 말하지 않는다. 선택은 `aria-pressed`·문구("선택한 좌석"), 오류는 문장으로 함께 알린다.
+
+## 글꼴과 글자 크기
+
+- 글꼴: Pretendard Variable 한 가지(`index.html`에서 jsDelivr로 불러옴). 제목용 두 번째 글꼴은 쓰지 않는다.
+- 한글 줄바꿈: `word-break: keep-all`(body 기본값, 일부 페이지는 `main`에도 지정).
+- 숫자 표: 통계 숫자는 `tabular-nums`.
+
+| 역할 | 클래스 |
 |---|---|
-| grammar | `<chaptered-editorial / filmic-one-shot / live-surface / continuous-world / typographic-poster / gallery / split-stage / rhythmic-cutlist>` |
-| ground | `<light / dark / hard-cut>` — `<어디에 data-ground="dark" 를 다는지: body 전체 / 2·4·6번째 섹션 …>` |
-| type_pair | `<Pretendard>` (본문) + `<두 번째 가족>` (`<어디에 쓰는지: 제목·숫자·캡션>`) — 출처 `<Google Fonts OFL / public/fonts/ + 라이선스 파일>` |
-| signature move | `<이 템플릿에만 있는 상호작용 한 문장>` — 구현 `<파일:컴포넌트>`, reduced-motion 에서는 `<어떻게 되는지>` |
-| nav | `<상단 고정 얇은 바 4링크 / 숨김 후 스크롤 시 등장 / 좌측 레일 …>` |
-| hero | `<전면 사진 + 14px 이름 / 120–160px 선언형 타이포 / 고정 제품 이미지 …>` |
-| acts (섹션 순서) | `<1 → 2 → 3 → … → close>` |
-| close (페이지 끝) | `<뷰포트 폭 워드마크 / 문의 서랍 / 지도 + 주소 …>` |
-| owner screens | `/admin` = `src/owner/`(src/owner/OWNER.md) — `<탭: 주문·예약·설정 …>`, 상태 흐름 `<content.ts 의 defineStatuses 이름>`, 소유자가 고치는 설정 `<settings 키: hours, closed, …>`. 토큰만 쓴다: `<그대로 / 소유자 화면만 data-ground="light" 등>` |
+| 페이지 제목(h1) | `text-3xl font-bold tracking-tight`, 홈 히어로만 `sm:text-5xl` |
+| 단계·섹션 제목(h2) | `text-2xl font-bold tracking-tight`(플래너 단계), `text-xl font-bold`(관리자·소개) |
+| 카드 제목(h3) | `font-bold`(본문 크기) |
+| 본문 | `text-sm leading-6` — 화면 대부분의 글 |
+| 캡션·출처·도움말 | `text-xs text-stone-500`/`600` |
+| 단계 표시 | `text-xs font-bold text-emerald-800` (예: `STEP 2 / 5`) |
 
-## 토큰 — `src/styles.css` 에서 바꾼 것
+## 모양과 간격
 
-기본값과 다른 토큰만 적는다. 안 적힌 것은 `_base` 기본값이다.
+- 모서리: 카드·패널 `rounded-2xl`, 버튼·입력·작은 상자 `rounded-xl`, 칩·북마크 `rounded-full`.
+- 그림자: 경기장 카드만 `shadow-md`(hover `shadow-lg` + 살짝 위로 이동), 대화상자 `shadow-xl`. 나머지는 그림자 대신 `ring-1`.
+- 패널 안쪽 여백: `p-4 sm:p-5`. 패널 사이: `space-y-4`~`space-y-5`, 카드 격자 `gap-4`(lg `gap-5`).
+- 터치 영역: 버튼·입력·선택지는 최소 높이 44px(`min-h-11`).
 
-| 토큰 | 값 | 이유 |
+## 페이지 폭과 반응형
+
+| 페이지 | 폭 | 좁은 화면 → 넓은 화면 |
 |---|---|---|
-| `--font-display` | `<"Noto Serif KR", var(--font-body)>` | `<왜 이 서체인지>` |
-| `--color-accent` / `--color-on-accent` | `<#…>` / `<#…>` | `<어디에만 쓰는지 — 보통 한 군데>` |
-| `--color-ground` (dark) | `<#0b0d10>` | `<순검정이 아닌 이유 / 사진과의 관계>` |
-| `--display-lg` 사용처 | `<h1 only>` | `<데스크톱 몇 px 까지 허용했는지>` |
-| `--spacing-section` | `<기본>` | |
-| `--radius-card` / `--radius-media` | `<기본 / 0>` | `<사진은 각지게 등>` |
-| `<추가 토큰>` | | |
+| 홈 `/` | `max-w-screen-2xl`, 좌우 `px-5 lg:px-8` | 경기장 카드 1열 → 2열(sm) → 3열(lg, 9개 구장이 3×3) |
+| 경기장 상세 `/stadium/:id` | `max-w-4xl` | 탭 내용 아래 체크리스트 → 오른쪽 16rem 사이드(lg) |
+| 플래너 `/planner` | `max-w-4xl` | 선택지·요약 카드 1열 → 2열(sm) |
+| 소개 `/about` | `max-w-3xl` | 1열 문서 |
+| 로그인 `/login` | `max-w-sm` | 가운데 폼 하나 |
+| 관리자 `/admin` | `max-w-screen-2xl` | 경기장 선택이 드롭다운 → 왼쪽 목록(lg). 표는 가로 스크롤 |
 
-## 타입 스케일 적용
+브레이크포인트는 Tailwind 기본값(`sm` 640px, `lg` 1024px)만 쓴다. 모바일(390px)과 데스크톱(1280px 이상)에서 모두 확인한다.
 
-| 역할 | 클래스/토큰 | 굵기 · 행간 · 자간 |
+## 공통 부품
+
+| 부품 | 위치 | 쓰는 법 |
 |---|---|---|
-| 디스플레이(히어로) | `.display` / `.display-lg` | `<600 · 0.92 · -0.035em>` |
-| 섹션 제목 | `text-step-4 font-display` | `<…>` |
-| 본문 | `text-step-0 measure` | `<400 · 1.7>` |
-| 캡션 · 라벨 | `text-step--1 .caps` | `<…>` |
-| 숫자 · 데이터 | `font-mono .tnum` | `<…>` |
+| `panel` `primary` `secondary` | `src/planner/Steps.tsx` | 카드 상자, 주요 버튼, 보조 버튼의 클래스 문자열. 새 화면도 이것을 가져다 쓴다 |
+| `Choice` | `src/planner/Steps.tsx` | 하나를 고르는 버튼형 선택지(`aria-pressed`) |
+| `Notice` | `src/planner/Steps.tsx` | 회색 안내 문단(로딩·빈 데이터·권한 없음) |
+| `StadiumCard` | `src/components/Cards.tsx` | 홈의 경기장 카드(구단 색 윗부분 + 소개) |
+| `BookmarkButton` | `src/components/BookmarkButton.tsx` | ☆/★ 북마크. 로그인 안 했으면 로그인 화면으로 |
+| `SeatingGuide` | `src/components/SeatingGuide.tsx` | 좌석 배치도(확대 대화상자)와 좌석 상세 카드 |
+| `Field` `Status` `input` `danger` | `src/admin/ui.tsx` | 관리자 폼: 라벨은 입력 위, 도움말은 아래. 오류·완료 메시지 |
+| `RecordForm` | `src/admin/RecordForm.tsx` | 칸 목록(`FieldSpec[]`)대로 그리는 관리자 입력 폼 |
 
-## 모션
+대화상자는 기본 `<dialog>`를 쓰고(`showModal`), 배경은 `backdrop:bg-stone-900/60`, 확인 버튼에 `autoFocus`.
 
-| 어디 | 무엇 | 구현 |
-|---|---|---|
-| 섹션 등장 | `.reveal` 한 번 | `_base` |
-| `<시그니처 무브>` | `<무엇이 어떻게 움직이는지>` | `<animation-timeline: scroll() + 대체: trackScrollProgress>` |
-| 라우트 전환 | View Transitions | `<Link viewTransition>` |
-| hover/focus | 모든 링크·버튼·카드 | `<색 / 밑줄 / translate>` |
-| reduced-motion | 비필수 모션 전부 정지, 최종 상태 유지 | `_base` 블록 + `<템플릿 추가분>` |
+## 상태 화면
 
-## 상태 · 피드백 · 빈 화면
+| 상태 | 표시 |
+|---|---|
+| 불러오는 중 | 회색 문장 하나(예: "불러오는 중이에요…"), `role="status"` |
+| 오류 | 무엇이 안 됐는지 + 다음 행동(예: "다시 불러오기" 버튼), `role="alert"` |
+| 빈 데이터 | 비어 있다는 문장 + 할 수 있는 일(예: "경기장 카드의 ☆ 버튼을 눌러 저장해 보세요.") |
+| 처리 중 | 버튼 글자를 "처리 중…"으로 바꾸고 `disabled` |
+| 완료 | 초록 안내 상자 또는 대화상자(계획 저장) |
+| 삭제 | 브라우저 확인 창(`confirm`)으로 한 번 묻는다 |
 
-- 상태 색: `text-ok` `text-warn` `text-danger` `text-info` (+ `bg-…/15`). 색만으로 상태를 말하지 않는다(아이콘·문구 동반).
-- 폼: 라벨은 입력 위, 오류는 필드 아래 `text-danger`, 접수 완료는 서버 확인 뒤에만.
-- 빈 상태: `<어떤 화면에 어떤 문구와 다음 행동>`.
-- 소유자 화면(`/admin`): `src/owner/` 부품(레일·아래 탭, RecordList, DetailDrawer, SettingsForm). 밀도 `--spacing-control-sm`, 900px 이상 표 / 아래 카드 + 시트. `<바꾼 점>`.
+## 아이콘
 
-## 미디어
+- 대부분 이모지와 글자 기호를 쓴다: ⚾(브랜드), 📍(주소), 🚇(대중교통), 🅿️(주차), ☆★(북마크), →←↗(이동·외부 링크).
+- 아이콘 라이브러리는 `lucide-react`만, 꼭 필요한 곳에만 쓴다(플래너 관람 취향·좌석 근거 `Megaphone` `Eye` `Armchair` `Sparkles` `MapPin`, 저장 완료 `CircleCheck`). 장식용 아이콘에는 `aria-hidden`.
 
-| 파일 | 역할 | 비율 · 크기 | 출처(docs/ASSETS.md) |
-|---|---|---|---|
-| `public/images/<…>.webp` | `<히어로>` | `<16:9 · 1600px · 180 KB>` | `<baze gen image, 2026-11-09>` |
+## 문구
 
-`public/images/` 합계 `<… MB>` / 4 MB. 생성 사진은 견본이다 — 「고객 작업」으로 쓰지 않는다.
+- 해요체로 짧게 쓴다. 부탁은 "~해 주세요".
+- 확인되지 않은 정보는 단정하지 않는다: 가격이 없으면 "가격 확인 필요", 임시 정보는 "예시"라고 표시하고 출처 링크를 단다.
+- 좌석 추천은 "규칙·가중치 기반"으로 설명하고, AI나 머신러닝으로 표현하지 않는다.
 
-## 폰 (375 / 402)
+## 접근성
 
-- `<무엇이 바뀌는지: 챕터가 카드로 쌓임 / 탭이 가로 스냅 레일 / 고정 이미지 55vh …>`
-- `<무엇은 유지되는지: 워드마크 크기 / 슬라이더 …>`
+- 페이지마다 `main` 하나와 `h1` 하나. 첫 Tab에 "본문 바로가기" 링크(`src/App.tsx`).
+- 포커스 표시는 `src/styles.css`의 `:focus-visible` 외곽선을 지우지 않는다.
+- 버튼에는 보이는 글자 또는 `aria-label`, 이미지에는 `alt`, 입력에는 연결된 라벨.
+- 움직임은 카드 hover 이동 정도로만 쓰고, `prefers-reduced-motion`에서는 `src/styles.css`가 꺼 준다.
+- 점검 기록은 `docs/ACCESSIBILITY.md`.
+
+## `src/styles.css`
+
+- 이전 템플릿에서 온 디자인 토큰(`--step-*`, `--color-ink`, `data-ground="dark"` 등)이 남아 있다. 지금 화면이 실제로
+  쓰는 것은 body 기본 글꼴·크기·색, 입력 칸 기본 모양, `:focus-visible` 외곽선, reduced-motion 처리다.
+- 화면의 색과 크기는 위 표의 Tailwind 클래스로 정한다. 토큰 클래스(`text-ink`, `text-step-3` 등)를 새로 섞어 쓰지 않는다.
 
 ## 바꾸면 안 되는 것
 
-- `src/routes.tsx` 가 유일한 라우트 표, `main.tsx` 의 `window.__baze` 줄, `/api/*`, `schema.sql` 은 더하기만.
-- 두 가족을 넘는 서체, 섹션당 둘 이상의 등장 연출, 시그니처 무브 밖의 큰 모션.
-- `<이 템플릿 고유의 금지: 예 — 사진 위 그라데이션 오버레이 금지, 액센트는 CTA 한 곳>`
-
-## 변경 기록
-
-- `<2026-11-09>` — `<초기 설계, 참고: REBUILD-BRIEF-2026-11-09.md>`
+- 주요 행동 색은 emerald 하나. 구단 색을 버튼이나 본문 강조에 쓰지 않는다.
+- 터치 영역 44px, 포커스 외곽선, 한글 `keep-all` 줄바꿈.
+- 확인되지 않은 가격·시야·운영 정보를 확정처럼 보이게 하는 표현.
+- 페이지는 `src/routes.tsx` 한 곳에서만 등록한다.
