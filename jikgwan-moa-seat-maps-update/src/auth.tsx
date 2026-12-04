@@ -12,6 +12,17 @@ type AuthValue = {
 };
 
 const AuthContext = createContext<AuthValue | null>(null);
+
+// 로그인 후 돌아갈 페이지. 소셜 로그인은 외부를 거쳐 오므로 탭 저장소에 잠시 둔다.
+// 다른 사이트로 보내지 않도록 이 사이트 안의 경로("/..." 이고 "//..." 가 아닌 것)만 받는다.
+const NEXT_KEY = "jikgwan-next";
+export const safeNext = (value: string | null) => (value && value.startsWith("/") && !value.startsWith("//") ? value : "/");
+export function rememberNext(value: string | null) {
+  try { sessionStorage.setItem(NEXT_KEY, safeNext(value)); } catch { /* 저장소를 못 쓰면 홈으로 */ }
+}
+export function takeNext() {
+  try { const next = sessionStorage.getItem(NEXT_KEY); sessionStorage.removeItem(NEXT_KEY); return safeNext(next); } catch { return "/"; }
+}
 const KEY = "jikgwan-session";
 
 // 토큰의 만료 시각(ms). 읽을 수 없으면 null

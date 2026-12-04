@@ -47,8 +47,8 @@ export default function Admin() {
       </div>
     </header>
     <div className="mx-auto max-w-screen-2xl px-5 pb-16 pt-6 lg:px-8">
-      {!token ? <div className="space-y-3"><Notice>관리자 계정으로 로그인해 주세요. 로그인한 뒤 이 페이지(/admin)로 다시 들어오면 돼요.</Notice>
-          <Link to="/login" className={primary}>로그인하기</Link></div>
+      {!token ? <div className="space-y-3"><Notice>관리자 계정으로 로그인해 주세요. 로그인하면 이 페이지로 돌아와요.</Notice>
+          <Link to="/login?next=/admin" className={primary}>로그인하기</Link></div>
         : access === "checking" ? <p role="status" className="text-sm text-stone-600">관리자 권한을 확인하는 중이에요…</p>
         : access === "denied" ? <Notice>이 계정에는 관리자 권한이 없어요. 관리자 계정으로 다시 로그인해 주세요.</Notice>
         : access === "error" ? <Status error={accessError} />

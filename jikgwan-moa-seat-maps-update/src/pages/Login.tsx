@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
-import { useAuth } from "../auth";
+import { rememberNext, safeNext, useAuth } from "../auth";
 
 export default function Login() {
   const { login } = useAuth();
@@ -11,13 +11,15 @@ export default function Login() {
   const [params] = useSearchParams();
   const [error, setError] = useState<string | null>(params.get("error"));
   const [busy, setBusy] = useState(false);
+  const next = safeNext(params.get("next"));
+  useEffect(() => { rememberNext(next); }, [next]);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setBusy(true);
     const msg = await login(mode, email, password);
     setBusy(false);
-    if (msg) setError(msg); else navigate("/");
+    if (msg) setError(msg); else navigate(next);
   };
 
   return (
