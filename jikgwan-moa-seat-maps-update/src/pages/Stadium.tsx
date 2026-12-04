@@ -1,13 +1,12 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
-import { FoodCard } from "../components/Cards";
 import SeatingGuide from "../components/SeatingGuide";
 import BookmarkButton from "../components/BookmarkButton";
 import { useStadiums } from "../stadiums";
 
-const tabs = ["좌석 정보", "먹거리", "교통·주차"] as const;
+const tabs = ["좌석 정보", "교통·주차"] as const;
 type Tab = (typeof tabs)[number];
-const tasks = ["좌석 구역 정하기", "먹거리 계획하기", "교통편·출발 시간 확인하기"];
+const tasks = ["좌석 구역 정하기", "교통편·출발 시간 확인하기"];
 
 export default function Stadium() {
   const { id } = useParams();
@@ -51,7 +50,6 @@ export default function Stadium() {
         <div role="tabpanel" className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1fr)_16rem]">
           <div className="space-y-3">
             {tab === "좌석 정보" && <SeatingGuide key={s.id} stadium={s} />}
-            {tab === "먹거리" && s.foods.map((f) => <FoodCard key={f.name} food={f} />)}
             {tab === "교통·주차" && (<>
               {s.transit.map((t) => (
                 <article key={t.title} className="rounded-xl bg-white p-4 ring-1 ring-stone-200">

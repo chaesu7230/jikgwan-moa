@@ -1,10 +1,10 @@
-import type { Food, Stadium, Zone } from "../stadiums";
+import type { Stadium, Zone } from "../stadiums";
 import { priceForParty, seatTariff, type SeatPrice, type SeatTariff } from "./prices";
 
 export const styles = {
   cheer: { label: "열정적인 응원", description: "응원단과 함께 응원가를 부르고 싶어요." },
   view: { label: "좋은 경기 시야", description: "투수, 타자와 경기 흐름을 잘 보고 싶어요." },
-  comfort: { label: "편안한 관람", description: "먹거리나 일행과 여유롭게 관람하고 싶어요." },
+  comfort: { label: "편안한 관람", description: "일행과 여유롭게 관람하고 싶어요." },
   special: { label: "특별한 경험", description: "탁자, 잔디, 캠핑 등 색다른 좌석을 찾고 있어요." },
 } as const;
 
@@ -75,7 +75,6 @@ export type Candidate = {
 };
 
 export const zoneKey = (z: Zone) => JSON.stringify([z.guideKey, z.name]);
-export const foodKey = (food: Food) => JSON.stringify([food.name, food.where]);
 
 export function rankSeats(stadium: Stadium, guideKey: string, budget: Budget | "", preferences: Preferences, ticketPrices: Record<string, number> = {}, partySize = 1) {
   const cap = budget === "" || budget === "any" ? null : Number(budget);

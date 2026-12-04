@@ -43,14 +43,10 @@ function getSeating(id, savedGuides, savedZones = []) {
   };
 }
 
-const toStadium = (s, zones, foods, transit) => ({
+const toStadium = (s, zones, transit) => ({
   id: s.id, name: s.name, team: s.team, address: s.address, capacity: s.capacity, color: s.color,
   intro: s.intro, mapUrl: s.map_url,
   ...getSeating(s.id, s.seat_guides, zones),
-  foods: foods.filter((f) => f.stadium_id === s.id).map((f) => ({
-    name: f.name, where: f.location, note: f.note,
-    menu: f.menu, price: f.price, photoUrl: f.image_url,
-  })),
   transit: transit.filter((t) => t.stadium_id === s.id && t.kind === "transit").map(({ title, body }) => ({ title, body })),
   parking: transit.filter((t) => t.stadium_id === s.id && t.kind === "parking").map((t) => t.body),
 });
@@ -58,11 +54,11 @@ const toStadium = (s, zones, foods, transit) => ({
 // Model: Supabase 에서 한 번에 읽어 온다
 async function loadAll() {
   if (!supabase) throw new Error("no supabase");
-  const [s, z, f, t] = await Promise.all(
-    ["stadiums", "zones", "foods", "transit"].map((n) => supabase.from(n).select("*").order(n === "stadiums" ? "id" : "id")),
+  const [s, z, t] = await Promise.all(
+    ["stadiums", "zones", "transit"].map((n) => supabase.from(n).select("*").order("id")),
   );
-  for (const r of [s, z, f, t]) if (r.error) throw r.error;
-  return s.data.map((x) => toStadium(x, z.data, f.data, t.data)).sort(byOrder);
+  for (const r of [s, z, t]) if (r.error) throw r.error;
+  return s.data.map((x) => toStadium(x, z.data, t.data)).sort(byOrder);
 }
 
 export async function getStadiums() {

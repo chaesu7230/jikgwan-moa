@@ -8,10 +8,9 @@ export type SeatGuide = {
   key: string; team: string; sourceName: string; sourceUrl: string;
   mapUrl?: string | null; mapPreviewUrl?: string; mapCredit?: string; ticketUrl?: string; season?: number | null; mapSeason?: number; note?: string;
 };
-export type Food = { name: string; where: string; note: string; menu?: string; price?: number; photoUrl?: string };
 export type Stadium = {
   id: string; name: string; team: string; address: string; capacity: string; color: string;
-  intro: string; zones: Zone[]; seatGuides?: SeatGuide[]; foods: Food[];
+  intro: string; zones: Zone[]; seatGuides?: SeatGuide[];
   transit: { title: string; body: string }[]; parking: string[]; mapUrl: string;
 };
 
