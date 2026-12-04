@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { Link } from "react-router";
 import { CircleCheck } from "lucide-react";
 import type { Food, SeatGuide, Stadium } from "../stadiums";
 import { budgetLabel, priceLabel, rangeLabel, styles, won, type Candidate } from "./recommend";
@@ -98,7 +99,10 @@ export function PlanSummary({ draft, stadium, guide, seat, foods, saving, onSave
       <CircleCheck aria-hidden="true" className="mb-3 text-emerald-800" size={28} />
       <h3 id="plan-saved-title" className="text-xl font-bold">계획 저장 완료</h3>
       <p id="plan-saved-description" className="mt-2 text-sm leading-6 text-stone-700">{accountSaved ? "내 계정에 저장했어요. 다른 기기에서도 같은 계정으로 다시 열 수 있어요." : "이 브라우저에 저장했어요. 위의 저장한 계획에서 다시 열 수 있어요."}</p>
-      <form method="dialog" className="mt-5 flex justify-end"><button className={primary} type="submit" autoFocus>확인</button></form>
+      <form method="dialog" className="mt-5 flex flex-wrap justify-end gap-2">
+        <Link to="/" className={secondary}>경기장 목록으로</Link>
+        <button className={primary} type="submit" autoFocus>확인</button>
+      </form>
     </dialog>
     <p role="status" className="text-sm leading-6 text-stone-700">{[saving, copyStatus].filter(Boolean).join(" ")}</p>
     {shared && <textarea aria-label="공유할 직관 계획" value={shared} readOnly onFocus={(e) => e.currentTarget.select()}
