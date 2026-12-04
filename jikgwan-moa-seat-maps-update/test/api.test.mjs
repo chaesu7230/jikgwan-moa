@@ -40,8 +40,10 @@ test("로그인 입력 검증", async () => {
   assert.equal((await call("POST", "/api/auth/login", { email: "a@b.co", password: "short" })).status, 400);
 });
 
-test("이메일 회원가입은 막혀 있다", async () => {
-  assert.equal((await call("POST", "/api/auth/signup", { email: "a@b.co", password: "12345678" })).status, 403);
+test("이메일 회원가입은 입력을 검증하고, DB 설정이 없으면 503", async () => {
+  assert.equal((await call("POST", "/api/auth/signup", { email: "not-an-email", password: "12345678" })).status, 400);
+  assert.equal((await call("POST", "/api/auth/signup", { email: "a@b.co", password: "short" })).status, 400);
+  assert.equal((await call("POST", "/api/auth/signup", { email: "a@b.co", password: "12345678" })).status, 503);
 });
 
 test("보호된 API는 토큰 없이 401", async () => {

@@ -5,7 +5,8 @@ type AuthValue = {
   session: Session | null;
   notice: string | null;
   bookmarks: string[];
-  login: (mode: "login" | "signup", email: string, password: string) => Promise<string | null>;
+  // 결과: {} 로그인됨, { error } 실패, { pending } 가입 확인 메일을 보냄(아직 로그인 전).
+  login: (mode: "login" | "signup", email: string, password: string) => Promise<{ error?: string; pending?: string }>;
   logout: () => void;
   acceptSession: (s: Session) => void;
   toggleBookmark: (id: string) => Promise<boolean>;
@@ -87,13 +88,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password }),
       });
       const data = await res.json();
-      if (!res.ok) return data.message ?? "문제가 생겼어요. 다시 시도해 주세요.";
+      if (!res.ok) return { error: data.message ?? "문제가 생겼어요. 다시 시도해 주세요." };
+      if (data.pending) return { pending: data.message ?? "가입 확인 메일을 보냈어요." };
       localStorage.setItem(KEY, JSON.stringify(data));
       setNotice(null);
       setSession(data);
-      return null;
+      return {};
     } catch {
-      return "서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.";
+      return { error: "서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요." };
     }
   };
 
