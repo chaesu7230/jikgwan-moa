@@ -4,12 +4,10 @@ import { StadiumCard } from "../components/Cards";
 import BookmarkButton from "../components/BookmarkButton";
 import { useAuth } from "../auth";
 import { useStadiums } from "../stadiums";
-import { IntroCards, IntroCompare, IntroHeroList } from "../components/HomeIntro";
 
 export default function Home() {
   const { data: stadiums, error } = useStadiums();
   const { session, notice, bookmarks, logout } = useAuth();
-  const v = new URLSearchParams(location.search).get("v") ?? "A";
   const saved = stadiums?.filter((s) => bookmarks.includes(s.id)) ?? [];
   return (
     <main className="min-h-screen bg-stone-50 text-stone-900" style={{ wordBreak: "keep-all" }}>
@@ -27,16 +25,20 @@ export default function Home() {
           </div>
           {notice && <p role="status" className="mt-4 rounded-lg bg-white/15 px-3 py-2 text-sm text-emerald-50">{notice}</p>}
           <h1 className="mt-3 text-3xl font-bold leading-tight tracking-tight sm:text-5xl">야구 직관의 모든 정보,<br />한곳에 모아!</h1>
-          <p className="mt-4 max-w-2xl leading-7 text-emerald-100">{v === "B" ? "처음 가는 원정 구장, 여기저기 찾아다니지 마세요. 좌석 시야부터 교통·주차까지 직관모아에서 한 번에 준비해요." : <>처음 가는 원정 구장, 시야는 커뮤니티에서, 교통은 지도 앱에서, 주차는 블로그에서 따로 찾고 있나요?<br className="hidden sm:block" /> 직관모아에서 한 번에 확인해 보세요.</>}</p>
-          {v === "C" && <IntroHeroList />}
+          <p className="mt-4 max-w-2xl leading-7 text-emerald-100">처음 가는 원정 구장, 시야는 커뮤니티에서, 교통은 지도 앱에서, 주차는 블로그에서 따로 찾고 있나요?<br className="hidden sm:block" /> 직관모아에서 한 번에 확인해 보세요.</p>
           <Link to="/planner" className="mt-5 inline-flex min-h-11 items-center rounded-full bg-white px-4 py-2 text-sm font-bold text-emerald-950 hover:bg-emerald-50">나만의 직관 플래너 시작 →</Link>
         </div>
       </header>
       <section className="relative mx-auto -mt-8 max-w-screen-2xl px-5 pb-16 lg:px-8">
-        {v === "A" && <IntroCards />}
-        {v === "B" && <IntroCompare />}
-        {v === "C" && <h2 className="mb-3 pt-12 text-lg font-bold">어느 구장에 가세요?</h2>}
-        {v !== "C" && <h2 className="sr-only">경기장 선택</h2>}
+        <ul className="mb-6 grid gap-3 text-sm sm:grid-cols-3" aria-label="직관모아에서 볼 수 있는 정보">
+          {[["좌석 시야", "구역별 배치도와 시야 정보를 구장마다 모아 봐요."], ["교통·주차", "가까운 역과 주차장을 지도에서 바로 확인해요."], ["맞춤 좌석 추천·플래너", "예산과 취향으로 좌석을 고르고 계획을 저장해요."]].map(([t, d]) => (
+            <li key={t} className="rounded-xl bg-white p-4 shadow-md ring-1 ring-stone-200">
+              <p className="font-semibold">{t}</p>
+              <p className="text-stone-600">{d}</p>
+            </li>
+          ))}
+        </ul>
+        <h2 className="sr-only">경기장 선택</h2>
         {session && (
           <div className="mb-6 rounded-2xl bg-white p-4 ring-1 ring-stone-200">
             <h2 className="font-bold">★ 내 북마크</h2>
