@@ -17,7 +17,13 @@
 | `zones` | `guide_key`, `section`, `recommendation`, `seat_order`를 추가합니다. 기존 `name`, `side`, `feature`, `tip`, `link`를 사용합니다. |
 | 좌석 등록 | 구장 ID·홈 구단 안내 키·좌석명 기준으로 등록하거나 갱신합니다. 기존 좌석 행에는 안내 키가 없어 새 좌석 카드에서 선택되지 않습니다. |
 
-먹거리, 교통·주차, 북마크, 구장 기본 정보에 대한 변경 SQL은 없습니다. 테스트 PostgreSQL에서 기존 스키마와 구장 추가 SQL을 반영하고 새 마이그레이션을 두 번 실행했습니다. 좌석 건수와 기존 행 보존을 확인했습니다.
+교통·주차, 북마크, 구장 기본 정보에 대한 변경 SQL은 없습니다. 좌석 요금은 아래 「좌석 요금」을 참고하세요. 테스트 PostgreSQL에서 기존 스키마와 구장 추가 SQL을 반영하고 새 마이그레이션을 두 번 실행했습니다. 좌석 건수와 기존 행 보존을 확인했습니다.
+
+## 좌석 요금
+
+- 요금은 `zones.price`(JSONB)에 저장하고, 관리자 페이지(`/admin` → 좌석 구역)에서 고칩니다. 가격을 넣을 때는 요금 기준·시즌·출처 링크가 꼭 필요합니다.
+- `src/planner/prices.ts`는 DB에 가격 칸이 없을 때(로컬 예비 데이터, `seat-prices.sql` 실행 전) 쓰는 요금표입니다. DB에 칸이 생기면 값이 NULL이어도 DB를 따릅니다.
+- `supabase/seat-prices.sql`은 `node --experimental-strip-types scripts/price-migration.mjs > supabase/seat-prices.sql`로 만듭니다. 칸을 만들고, 비어 있는 좌석에만 앱 요금표 값을 넣으므로 여러 번 실행해도 관리자가 고친 가격은 덮어쓰지 않습니다.
 
 ## 자료 출처와 확인 범위
 

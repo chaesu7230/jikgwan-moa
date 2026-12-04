@@ -6,9 +6,14 @@ export type AdminStadium = {
 export type AdminZone = {
   id: number; stadium_id: string; guide_key: string; name: string; section: string | null; side: string | null;
   feature: string | null; recommendation: string | null; tip: string | null; link: string | null; seat_order: number | null;
+  price?: unknown;
 };
 export type AdminTransit = { id: number; stadium_id: string; kind: "transit" | "parking"; title: string | null; body: string };
-export type AdminDetail = { stadium: AdminStadium; guides: { key: string; team: string }[]; zones: AdminZone[]; transit: AdminTransit[] };
+export type AdminDetail = {
+  stadium: AdminStadium; guides: { key: string; team: string }[]; zones: AdminZone[]; transit: AdminTransit[];
+  /** DB 에 zones.price 칸이 있는지(seat-prices.sql 실행 여부) */
+  pricesEnabled?: boolean;
+};
 export type AdminStats = {
   totals: { users: number; newUsers7d: number; bookmarks: number; plans: number };
   stadiums: { id: string; name: string; bookmarks: number; plans: number }[];

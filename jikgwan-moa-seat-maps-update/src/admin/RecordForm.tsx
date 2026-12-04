@@ -1,9 +1,11 @@
-import { useState, type FormEvent } from "react";
+import { Fragment, useState, type FormEvent } from "react";
 import { primary, secondary } from "../planner/Steps";
 import { danger, Field, input } from "./ui";
 
 export type FieldSpec = {
   key: string; label: string; hint?: string; required?: boolean; wide?: boolean; maxLength?: number;
+  /** 이 칸 앞에 묶음 제목을 넣는다. */
+  heading?: string;
   type?: "text" | "textarea" | "url" | "number" | "color" | "select";
   options?: { value: string; label: string }[];
 };
@@ -33,7 +35,9 @@ export function RecordForm({ fields, initial, submitLabel, onSubmit, onCancel, o
     {fields.map((f) => {
       const common = { id: undefined, value: values[f.key] ?? "", required: f.required, maxLength: f.maxLength,
         onChange: (e: { target: { value: string } }) => set(f.key, e.target.value) };
-      return <Field key={f.key} label={f.required ? `${f.label} *` : f.label} hint={f.hint} wide={f.wide || f.type === "textarea"}>
+      return <Fragment key={f.key}>
+      {f.heading && <h4 className="mt-2 border-t border-stone-200 pt-4 font-bold sm:col-span-2">{f.heading}</h4>}
+      <Field label={f.required ? `${f.label} *` : f.label} hint={f.hint} wide={f.wide || f.type === "textarea"}>
         {f.type === "textarea" ? <textarea {...common} rows={3} className={`${input} py-2`} />
           : f.type === "select" ? <select {...common} className={input}>{f.options?.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>
           : f.type === "color" ? <span className="mt-1 flex gap-2">
@@ -42,7 +46,8 @@ export function RecordForm({ fields, initial, submitLabel, onSubmit, onCancel, o
               <input {...common} pattern="#[0-9a-fA-F]{6}" placeholder="#0b5d3b" className={`${input} mt-0`} />
             </span>
           : <input {...common} type={f.type === "number" ? "number" : f.type === "url" ? "url" : "text"} min={f.type === "number" ? 0 : undefined} className={input} />}
-      </Field>;
+      </Field>
+      </Fragment>;
     })}
     <div className="flex flex-wrap gap-2 sm:col-span-2">
       <button type="submit" className={primary} disabled={busy}>{busy ? "처리 중…" : submitLabel}</button>

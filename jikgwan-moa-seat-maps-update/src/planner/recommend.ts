@@ -1,5 +1,5 @@
 import type { Stadium, Zone } from "../stadiums";
-import { priceForParty, seatTariff, type SeatPrice, type SeatTariff } from "./prices";
+import { priceForParty, readTariff, seatTariff, type SeatPrice, type SeatTariff } from "./prices";
 
 export const styles = {
   cheer: { label: "열정적인 응원", description: "응원단과 함께 응원가를 부르고 싶어요." },
@@ -82,7 +82,8 @@ export function rankSeats(stadium: Stadium, guideKey: string, budget: Budget | "
   const candidates = stadium.zones.filter((zone) => zone.guideKey === guideKey && zone.name).map((zone): Candidate => {
     const key = zoneKey(zone);
     const evidence = seatEvidence(zone);
-    const tariff = seatTariff(guideKey, zone.name);
+    // DB 에 가격 칸이 있으면(price 가 null 이어도) DB 를 따르고, 없으면 앱에 포함된 요금표를 쓴다.
+    const tariff = zone.price !== undefined ? readTariff(zone.price) : seatTariff(guideKey, zone.name);
     const regularPrice = priceForParty(tariff, partySize);
     const partyMismatch = Boolean(tariff?.groups && !regularPrice);
     const entered = tariff?.groups ? undefined : ticketPrices[key];

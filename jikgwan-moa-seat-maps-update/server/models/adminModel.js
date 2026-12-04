@@ -2,7 +2,8 @@ import seating from "../../public/data/seating.json" with { type: "json" };
 import { supabase } from "../config/supabase.js";
 
 const stadiumFields = "id, name, team, address, capacity, color, intro, map_url, seat_guides";
-const zoneFields = "id, stadium_id, guide_key, name, section, side, feature, recommendation, tip, link, seat_order";
+// price 칸은 seat-prices.sql 을 실행한 뒤에 생기므로, 칸 이름을 적지 않고 전부 읽는다.
+const zoneFields = "*";
 const transitFields = "id, stadium_id, kind, title, body";
 
 // 좌석 구역은 좌석 안내(구단별 배치도) 하나에 속한다. DB 에 없으면 앱에 포함된 안내를 쓴다.
@@ -15,6 +16,14 @@ export const listStadiums = () => supabase.from("stadiums").select(stadiumFields
 export const getStadium = (id) => supabase.from("stadiums").select(stadiumFields).eq("id", id).maybeSingle();
 export const updateStadium = (id, fields) => supabase.from("stadiums").update(fields).eq("id", id)
   .select(stadiumFields).maybeSingle();
+
+// zones.price 칸이 있는지 확인한다(없으면 42703 오류).
+export async function hasPriceColumn() {
+  const { error } = await supabase.from("zones").select("price").limit(1);
+  if (!error) return true;
+  if (error.code === "42703" || /price/.test(error.message ?? "")) return false;
+  throw error;
+}
 
 export const listZones = (stadiumId) => supabase.from("zones").select(zoneFields).eq("stadium_id", stadiumId)
   .order("guide_key").order("seat_order", { nullsFirst: false }).order("id");
