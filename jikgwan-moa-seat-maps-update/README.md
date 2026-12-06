@@ -91,7 +91,7 @@ npm run check   # 테스트 + 빌드
 | `server/controllers/` | 요청·응답 처리 |
 | `server/models/` | Supabase 데이터 접근 |
 | `server/services/` | 인증·OAuth, 카카오 주변 검색 |
-| `server/middleware/` | 로그인·관리자 권한 확인 |
+| `server/middleware/` | 로그인·관리자 권한 확인, 요청 횟수 제한, 보안 헤더, 공통 404·오류 응답 |
 | `server/config/`, `utils/`, `validators/` | 설정, 공통 응답, 입력 검증 |
 | `api/index.js` | Vercel 서버리스 진입점 |
 | `public/data/` | 구장·좌석 예비 데이터와 배치도 이미지 |
