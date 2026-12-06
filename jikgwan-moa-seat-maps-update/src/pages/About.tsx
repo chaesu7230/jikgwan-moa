@@ -1,4 +1,5 @@
 
+import { usePageTitle } from "../lib/title";
 import { Link } from "react-router";
 
 const mvp = [
@@ -66,6 +67,7 @@ function Section({
 }
 
 export default function About() {
+  usePageTitle("서비스 소개");
   return (
     <main
       className="min-h-screen bg-stone-50 text-stone-900"

@@ -1,3 +1,4 @@
+import { usePageTitle } from "../lib/title";
 import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router";
 import { takeNext, useAuth } from "../auth";
@@ -14,6 +15,7 @@ function emailFromToken(token: string) {
 }
 
 export default function AuthCallback() {
+  usePageTitle("로그인 처리 중");
   const { acceptSession } = useAuth();
   const navigate = useNavigate();
   const handled = useRef(false);

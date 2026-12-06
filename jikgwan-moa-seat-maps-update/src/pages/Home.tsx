@@ -1,3 +1,4 @@
+import { usePageTitle } from "../lib/title";
 import { Link } from "react-router";
 import HeroArt from "../components/HeroArt";
 import { StadiumCard } from "../components/Cards";
@@ -6,6 +7,7 @@ import { useAuth } from "../auth";
 import { useStadiums } from "../stadiums";
 
 export default function Home() {
+  usePageTitle();
   const { data: stadiums, error } = useStadiums();
   const { session, notice, bookmarks, logout } = useAuth();
   const saved = stadiums?.filter((s) => bookmarks.includes(s.id)) ?? [];

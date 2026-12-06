@@ -1,3 +1,4 @@
+import { usePageTitle } from "../lib/title";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { rememberNext, requestPasswordReset, safeNext, useAuth } from "../auth";
@@ -6,6 +7,7 @@ export default function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
   const [mode, setMode] = useState<"login" | "signup" | "reset">("login");
+  usePageTitle(mode === "login" ? "로그인" : mode === "signup" ? "회원가입" : "비밀번호 찾기");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [params] = useSearchParams();
