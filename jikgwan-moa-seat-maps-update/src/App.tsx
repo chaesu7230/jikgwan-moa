@@ -3,7 +3,6 @@ import { Outlet, ScrollRestoration, useLocation, useNavigate } from "react-route
 import { useRevealFallback } from "./lib/reveal";
 import { AuthProvider } from "./auth";
 import SiteFooter from "./components/SiteFooter";
-import SiteAnalytics from "./components/SiteAnalytics";
 
 export default function App() {
   // IntersectionObserver fallback for .reveal when the browser has no scroll-driven animations.
@@ -36,7 +35,6 @@ export default function App() {
         <Outlet />
       </Suspense>
       <SiteFooter />
-      <SiteAnalytics />
       <ScrollRestoration />
     </AuthProvider>
   );
