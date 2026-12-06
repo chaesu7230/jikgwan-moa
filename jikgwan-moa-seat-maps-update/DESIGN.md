@@ -146,3 +146,8 @@
 
 - 페이지마다 `usePageTitle`(`src/lib/title.ts`)로 탭 제목을 "페이지 이름 | 직관모아"로 바꾼다. 홈만 "직관모아 — 야구 직관 정보 통합 가이드".
 - 탭 아이콘 `public/favicon.svg`(초록 바탕 위 내야 다이아몬드), 홈 화면 아이콘 `public/apple-touch-icon.png`, 링크 공유 미리보기 `public/og-image.png`(1200×630). 셋 다 같은 다이아몬드 모양을 쓴다.
+
+## 방문 통계
+
+- `src/components/SiteAnalytics.tsx`: Vercel Web Analytics(쿠키 없음). 대시보드 Analytics 탭에서 방문자·페이지 조회를 본다.
+- 로그인 토큰이 오가는 `/auth/callback`, `/reset-password`와 관리자 화면 `/admin`은 기록하지 않고, 보내는 주소에서 쿼리(?)·해시(#)를 지운다.
