@@ -1,3 +1,4 @@
+import { usePageTitle } from "../lib/title";
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { useAuth } from "../auth";
@@ -11,6 +12,7 @@ import { PlanSummary } from "../planner/Summary";
 const steps = ["구장 및 방문 조건 선택", "관람 취향 선택", "맞춤 좌석 추천 및 비교", "교통 및 주차 확인", "나의 직관 계획"] as const;
 
 export default function Planner() {
+  usePageTitle("직관 플래너");
   const { data, error } = useStadiums();
   const { session } = useAuth();
   const token = session?.token;

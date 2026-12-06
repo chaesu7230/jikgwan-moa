@@ -6,6 +6,7 @@ import * as bookmark from "../controllers/bookmarkController.js";
 import * as plan from "../controllers/planController.js";
 import * as admin from "../controllers/adminController.js";
 import { requireAdmin } from "../middleware/admin.js";
+import { loginLimit, signupLimit, resetLimit } from "../middleware/rateLimit.js";
 
 const router = Router();
 
@@ -14,10 +15,10 @@ router.get("/stadiums/:id", stadium.detail);
 router.get("/stadiums/:id/nearby", stadium.nearby);
 router.get("/health", stadium.health);
 
-router.post("/auth/signup", auth.signup);
-router.post("/auth/login", auth.login);
+router.post("/auth/signup", signupLimit, auth.signup);
+router.post("/auth/login", loginLimit, auth.login);
 router.post("/auth/logout", auth.logout);
-router.post("/auth/password-reset", auth.requestPasswordReset);
+router.post("/auth/password-reset", resetLimit, auth.requestPasswordReset);
 router.put("/auth/password", requireUser, auth.updatePassword);
 router.get("/auth/:provider/start", auth.socialStart);
 router.get("/auth/:provider/callback", auth.socialCallback);

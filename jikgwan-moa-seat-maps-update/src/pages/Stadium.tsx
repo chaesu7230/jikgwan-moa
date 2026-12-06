@@ -4,6 +4,7 @@ import SeatingGuide from "../components/SeatingGuide";
 import BookmarkButton from "../components/BookmarkButton";
 import NearbyMap from "../components/NearbyMap";
 import { useStadiums } from "../stadiums";
+import { usePageTitle } from "../lib/title";
 
 const tabs = ["좌석 정보", "교통·주차"] as const;
 type Tab = (typeof tabs)[number];
@@ -13,6 +14,7 @@ export default function Stadium() {
   const { id } = useParams();
   const { data, error } = useStadiums();
   const s = data?.find((x) => x.id === id);
+  usePageTitle(s ? s.name : data || error ? "경기장을 찾을 수 없어요" : "경기장");
   const [tab, setTab] = useState<Tab>("좌석 정보");
   const key = `plan-${id}`;
   const [done, setDone] = useState<string[]>([]);

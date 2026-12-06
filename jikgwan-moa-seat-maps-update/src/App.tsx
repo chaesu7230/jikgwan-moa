@@ -1,7 +1,8 @@
-import { useEffect } from "react";
+import { Suspense, useEffect } from "react";
 import { Outlet, ScrollRestoration, useLocation, useNavigate } from "react-router";
 import { useRevealFallback } from "./lib/reveal";
 import { AuthProvider } from "./auth";
+import SiteFooter from "./components/SiteFooter";
 
 export default function App() {
   // IntersectionObserver fallback for .reveal when the browser has no scroll-driven animations.
@@ -29,7 +30,11 @@ export default function App() {
       >
         본문 바로가기
       </a>
-      <Outlet />
+      {/* 페이지 코드는 필요할 때 나눠 받는다(routes.tsx의 lazy). 받는 동안 보여 줄 화면 */}
+      <Suspense fallback={<main className="min-h-screen bg-stone-50 p-8 text-center text-stone-500" role="status">불러오는 중이에요…</main>}>
+        <Outlet />
+      </Suspense>
+      <SiteFooter />
       <ScrollRestoration />
     </AuthProvider>
   );

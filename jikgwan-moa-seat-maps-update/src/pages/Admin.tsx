@@ -1,3 +1,4 @@
+import { usePageTitle } from "../lib/title";
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router";
 import { useAuth } from "../auth";
@@ -12,6 +13,7 @@ const tabs: [Tab, string][] = [["stats", "회원·통계"], ["stadium", "경기�
 
 // 관리자 화면: 서버가 ADMIN_EMAILS 로 지정한 계정만 들어올 수 있다.
 export default function Admin() {
+  usePageTitle("관리자");
   const { session, logout } = useAuth();
   const token = session?.token;
   const [access, setAccess] = useState<"checking" | "ok" | "denied" | "error">("checking");

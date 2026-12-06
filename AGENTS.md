@@ -72,6 +72,7 @@
 - `/planner`: 맞춤형 직관 플래너
 - `/about`: 서비스 및 프로젝트 소개
 - `/admin`: 관리자 페이지. `ADMIN_EMAILS`에 등록된 계정만 접근
+- 그 밖의 주소: "페이지를 찾을 수 없어요"(404) 화면
 
 ## 6. REST API
 
@@ -132,6 +133,9 @@ API 변경 시 기존 응답 형식과 프론트엔드의 호환성을 확인한
 - 실제 환경 변수 파일은 커밋하지 않는다.
 - 소셜 로그인 변경 시 운영 도메인과 OAuth 콜백 주소의 일치 여부를 확인한다.
 - 사용자 입력값을 서버에서 검증한다.
+- 로그인(IP+이메일 10분 10회)·회원가입(IP 1시간 10회)·비밀번호 재설정 메일(IP 1시간 5회)은 횟수를 넘으면 429로 막는다(`server/middleware/rateLimit.js`). 메모리 방식이라 서버리스 인스턴스마다 따로 센다.
+- API 응답에는 보안 헤더를 붙이고 `X-Powered-By`를 숨긴다(`server/middleware/security.js`). 화면 페이지의 보안 헤더는 `vercel.json`의 `headers`에서 설정한다.
+- 없는 API 주소와 처리 중 오류는 `{ success: false, message }` JSON으로 응답하고, 내부 오류 내용은 응답에 넣지 않는다(`server/middleware/errors.js`).
 
 로그아웃 시 서버에서 세션을 폐기하고, 토큰 만료 시 자동 로그아웃과 안내를 한다. 토큰 자동 갱신은 구현하지 않았고(만료되면 다시 로그인), 토큰은 localStorage에 저장한다. 이메일 회원가입은 Supabase의 이메일 확인 설정을 따른다: 켜져 있으면 확인 메일 링크(`/auth/callback`)로 로그인되고, 이미 가입된 이메일인지는 응답으로 드러내지 않는다. 비밀번호 재설정 메일도 `/auth/callback`(`type=recovery`)으로 돌아오고, 토큰은 주소에 남기지 않고 `/reset-password`로 넘긴다.
 

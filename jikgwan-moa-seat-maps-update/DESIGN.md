@@ -60,6 +60,7 @@
 | 플래너 `/planner` | `max-w-4xl` | 선택지·요약 카드 1열 → 2열(sm) |
 | 소개 `/about` | `max-w-3xl` | 1열 문서 |
 | 로그인 `/login` | `max-w-sm` | 가운데 폼 하나 |
+| 없는 주소(404) | 가운데 정렬 | "404" + 안내 문장 + 홈·플래너 버튼 두 개 |
 | 관리자 `/admin` | `max-w-screen-2xl` | 경기장 선택이 드롭다운 → 왼쪽 목록(lg). 표는 가로 스크롤 |
 
 브레이크포인트는 Tailwind 기본값(`sm` 640px, `lg` 1024px)만 쓴다. 모바일(390px)과 데스크톱(1280px 이상)에서 모두 확인한다.
@@ -75,6 +76,7 @@
 | `BookmarkButton` | `src/components/BookmarkButton.tsx` | ☆/★ 북마크. 로그인 안 했으면 로그인 화면으로 |
 | `SeatingGuide` | `src/components/SeatingGuide.tsx` | 좌석 배치도(확대 대화상자)와 좌석 상세 카드 |
 | `Field` `Status` `input` `danger` | `src/admin/ui.tsx` | 관리자 폼: 라벨은 입력 위, 도움말은 아래. 오류·완료 메시지 |
+| `SiteFooter` | `src/components/SiteFooter.tsx` | 모든 페이지 아래(`App.tsx`). 흰 바탕 + 위쪽 테두리, 데이터 출처 안내와 소개·플래너·GitHub 링크 |
 | `RecordForm` | `src/admin/RecordForm.tsx` | 칸 목록(`FieldSpec[]`)대로 그리는 관리자 입력 폼 |
 
 대화상자는 기본 `<dialog>`를 쓰고(`showModal`), 배경은 `backdrop:bg-stone-900/60`, 확인 버튼에 `autoFocus`.
@@ -139,3 +141,8 @@
 - 터치 영역 44px, 포커스 외곽선, 한글 `keep-all` 줄바꿈.
 - 확인되지 않은 가격·시야·운영 정보를 확정처럼 보이게 하는 표현.
 - 페이지는 `src/routes.tsx` 한 곳에서만 등록한다.
+
+## 탭 제목·아이콘
+
+- 페이지마다 `usePageTitle`(`src/lib/title.ts`)로 탭 제목을 "페이지 이름 | 직관모아"로 바꾼다. 홈만 "직관모아 — 야구 직관 정보 통합 가이드".
+- 탭 아이콘 `public/favicon.svg`(초록 바탕 위 내야 다이아몬드), 홈 화면 아이콘 `public/apple-touch-icon.png`, 링크 공유 미리보기 `public/og-image.png`(1200×630). 셋 다 같은 다이아몬드 모양을 쓴다.

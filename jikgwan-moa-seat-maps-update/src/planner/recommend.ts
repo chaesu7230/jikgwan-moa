@@ -1,5 +1,5 @@
 import type { Stadium, Zone } from "../stadiums";
-import { priceForParty, readTariff, seatTariff, type SeatPrice, type SeatTariff } from "./prices";
+import { priceForParty, readTariff, seatTariff, type SeatPrice, type SeatTariff } from "./prices.ts";
 
 export const styles = {
   cheer: { label: "열정적인 응원", description: "응원단과 함께 응원가를 부르고 싶어요." },

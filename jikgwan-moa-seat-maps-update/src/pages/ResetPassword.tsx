@@ -1,9 +1,11 @@
+import { usePageTitle } from "../lib/title";
 import { useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { updatePassword, useAuth } from "../auth";
 
 // 비밀번호 재설정 메일 링크 → /auth/callback → 여기. 토큰은 주소가 아니라 화면 이동 상태로만 받는다.
 export default function ResetPassword() {
+  usePageTitle("새 비밀번호 설정");
   const { acceptSession } = useAuth();
   const navigate = useNavigate();
   const token = (useLocation().state as { token?: string } | null)?.token;
